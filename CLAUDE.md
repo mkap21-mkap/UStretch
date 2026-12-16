@@ -13,7 +13,7 @@ Stretching-only iPhone app (Expo SDK 58, expo-router, TypeScript). The person ty
 
 ## Layout
 
-- `src/data.ts`: 137 stretches, 53 issues, doses, limits, warning signs, sources
+- `src/data.ts`: 137 stretches, 52 issues, doses, limits, warning signs, sources
 - `src/plan.ts`: picks stretches, sets rounds and holds, check-ins, walkthrough text. No UI
 - `src/figures.ts`: drawings as simple shapes. `BUST` holds the head-and-shoulders poses; the rest come from each stretch's `pose` string
 - `src/spots.ts`: the six body parts on the home screen and the issues each opens
@@ -36,6 +36,7 @@ Stretching-only iPhone app (Expo SDK 58, expo-router, TypeScript). The person ty
 - Plan like a stretching specialist: rounds, holds and sessions a day depend on the issue. The first three stretches are the key ones and get the most rounds
 - Every stretch has a full walkthrough: setup, moves, hold, coming out, where it is felt, common mistake
 - Issues are matched on the phone, not with AI
+- No period or menstrual cramp routines (removed at Matt's request, Dec 2026)
 - The builder asks two things: where it feels tight (up to 3, these lead the routine) and what the day looks like (optional, up to 2: desk work, sports and so on). They are saved in `plan.issue` as picked names then own words, joined with "; " (`joinIssue`, `splitIssue`)
 
 - During a session, tap anywhere on the dark panel to pause and swipe to skip or go back. Back and Skip buttons stay for anyone who can't swipe

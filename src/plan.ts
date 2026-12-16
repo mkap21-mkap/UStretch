@@ -46,7 +46,7 @@ export function findIssues(text: string): Issue[] {
 }
 
 // The most easily irritated problem sets the dose when several are mentioned.
-const CAREFUL = ['disc', 'sten', 'frozen', 'sciatic', 'nervehand', 'preg', 'arth', 'plantar', 'jaw', 'tendon', 'pelvic', 'period', 'back', 'neck'];
+const CAREFUL = ['disc', 'sten', 'frozen', 'sciatic', 'nervehand', 'preg', 'arth', 'plantar', 'jaw', 'tendon', 'pelvic', 'back', 'neck'];
 export function doseKey(issues: Issue[], limits: Limit[]) {
   const keys = issues.map((i) => i.dose);
   if (limits.some((l) => l[0] === 'preg')) return 'preg';

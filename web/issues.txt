@@ -23,7 +23,6 @@ Hips and pelvis|Deep glute or piriformis pain|piriformis|glute|butt(ock)?s?\b|ta
 Hips and pelvis|Outer hip or IT band|it.?band|iliotibial|outer (hip|thigh)|bursitis|crossedlean oppshoulder strapacross cowface lyingfour standquad hipflexor doorside ;mob
 Hips and pelvis|Tight inner thighs|groin|inner thigh|adductor|butterfly sidelunge chairgroin straddle frog reclinedbutterfly widefold gate happybaby ;flex
 Hips and pelvis|Pelvic floor tension|pelvic|pelvis|bellybreath happybaby widechild deepsquat reclinedbutterfly butterfly kneeschest lyingfour hipflexor ;pelvic
-Hips and pelvis|Period cramps|period|menstrua|cramps|dysmenor|child catcow bellybreath kneerolls reclinedbutterfly lyingtwist kneeschest sphinx happybaby ;period
 Legs and feet|Tight hamstrings|hamstring|touch my toes|back of (my )?(thigh|leg)|straphamstring doorham chairham stepham seatedfold onelegfold downdog pyramid ragdoll legswall ;flex
 Legs and feet|Tight quads|quad|front of (my )?thigh|standquad sidequad pronequad hipflexor couch edgebed kneelback shinkneel ;flex
 Legs and feet|Stiff or achy knees|knee|runner'?s knee|patell|heelslide straphamstring standquad wallcalf sidequad heelprop chairham bentcalf crossedlean ;knee
