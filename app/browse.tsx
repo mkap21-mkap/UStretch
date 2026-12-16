@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { FlatList, Linking, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AREA, ISSUES, SOURCES, STRETCHES } from '../src/data';
-import { allowed, limitsFor } from '../src/plan';
+import { allowed, limitsFor, splitIssue } from '../src/plan';
 import { usePlan, useStore } from '../src/store';
 import { C, F } from '../src/theme';
 import { Btn, Chip, Row, Seg, Slide, Txt, useToast } from '../src/ui';
@@ -50,7 +50,7 @@ export default function Browse() {
       ListEmptyComponent={<Txt>No match. Try a body part, such as hip or neck.</Txt>}
       renderItem={({ item }) => {
         if (item.head) return <Txt kind="h2" style={{ marginTop: 18, marginBottom: 8 }}>{item.head}</Txt>;
-        if (item.issue) return <Pressable accessibilityRole="button" style={({ pressed }) => [s.line, pressed && { opacity: 0.6 }]} onPress={() => { setDraft({ text: item.issue!, editing: null }); router.push('/new'); }}><Txt style={{ fontFamily: F.m }}>{item.issue}</Txt></Pressable>;
+        if (item.issue) return <Pressable accessibilityRole="button" style={({ pressed }) => [s.line, pressed && { opacity: 0.6 }]} onPress={() => { setDraft({ ...splitIssue(item.issue!), editing: null }); router.push('/new'); }}><Txt style={{ fontFamily: F.m }}>{item.issue}</Txt></Pressable>;
         const x = STRETCHES.find((m) => m.id === item.move)!;
         return (
           <Row id={x.id} sub={x.areas.slice(0, 2).map((a) => AREA[a]).join(', ')} open={open === x.id} onToggle={() => setOpen(open === x.id ? null : x.id)}>

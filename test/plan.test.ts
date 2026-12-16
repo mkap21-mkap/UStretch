@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DOSE, ISSUES, LIB, LIMITS, SOURCES, STOP, STRETCHES, T } from '../src/data.ts';
 import { figure } from '../src/figures.ts';
-import { allowed, checkIn, completed, limitsFor, makePlan, minutes, session, steps, swapFor, type Plan } from '../src/plan.ts';
-import { COMMON, SPOTS } from '../src/spots.ts';
+import { allowed, checkIn, completed, joinIssue, limitsFor, makePlan, minutes, session, splitIssue, steps, swapFor, type Plan } from '../src/plan.ts';
+import { BODY_GROUPS, COMMON, DAY, SPOTS } from '../src/spots.ts';
 import { clock, MAX_TIMES, nextTime, planReminders } from '../src/reminderTimes.ts';
 import { advance, begin, SLEPT } from '../src/session.ts';
 
@@ -70,4 +70,15 @@ test('the session clock keeps time, carries over, and waits after a freeze', () 
   assert.equal(cues, s.length * 2);
   const start = begin(s, 0, true), r = advance(s, start, SLEPT + 1);
   assert.ok(r.slept && r.phase === start);
+});
+test('picked areas lead, the day is added, and own words still count', () => {
+  const r = makePlan(joinIssue(['Tight shoulders', 'Desk and computer work'], 'my hamstrings too'), 10, []);
+  assert.ok(r.ok); const p = r.plan;
+  assert.equal(p.title, 'Tight shoulders');
+  assert.match(p.why, /desk and computer work/); assert.match(p.why, /hamstrings/);
+  assert.ok(ISSUES.find((i) => i.name === 'Tight shoulders')!.ids.includes(p.pool[0]));
+  assert.deepEqual(splitIssue(p.issue), { picked: ['Tight shoulders', 'Desk and computer work'], text: 'my hamstrings too' });
+  for (const n of [...COMMON, ...DAY, ...BODY_GROUPS.flatMap((g) => g.issues)]) assert.ok(ISSUES.some((i) => i.name === n), n);
+  assert.equal(makePlan(joinIssue([], ''), 10, []).ok, false);
+  assert.equal(makePlan(joinIssue(['Stiff neck'], 'and a fever'), 10, []).ok, false);
 });

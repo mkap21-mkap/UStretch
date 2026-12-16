@@ -5,7 +5,7 @@ import type { Plan } from './plan';
 import { syncReminders } from './reminders';
 
 const KEY = 'ustretch.v1';
-type Draft = { text: string; mins: number; limits: string[]; editing: string | null };
+type Draft = { text: string; picked: string[]; mins: number; limits: string[]; editing: string | null };
 type Store = {
   ready: boolean; plans: Plan[]; draft: Draft; lastPlan: string | null; sound: boolean;
   setDraft: (d: Partial<Draft>) => void; put: (p: Plan) => void; remove: (id: string) => void; restore: (p: Plan, at: number) => void;
@@ -24,7 +24,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [plans, setPlans] = useState<Plan[]>([]);
   const [sound, setSound] = useState(true);
   const [lastPlan, setLast] = useState<string | null>(null);
-  const [draft, setDraftState] = useState<Draft>({ text: '', mins: 10, limits: [], editing: null });
+  const [draft, setDraftState] = useState<Draft>({ text: '', picked: [], mins: 10, limits: [], editing: null });
   const writing = useRef(Promise.resolve());
 
   useEffect(() => {

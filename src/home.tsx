@@ -13,7 +13,7 @@ export const left = (p: Plan) => Math.max(0, p.dose[3] - doneToday(p));
 export function useStart() {
   const { setDraft, setLast } = useStore();
   return {
-    start: (spot?: string, text = '') => { tap(); setDraft({ text, editing: null }); router.push(spot ? `/new?spot=${spot}` : '/new'); },
+    start: (spot?: string, text = '') => { tap(); setDraft({ text, picked: [], editing: null }); router.push(spot ? `/new?spot=${spot}` : '/new'); },
     open: (p: Plan) => { tap(); setLast(p.id); router.push(`/routine/${p.id}`); },
   };
 }

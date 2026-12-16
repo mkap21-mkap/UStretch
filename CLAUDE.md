@@ -24,7 +24,7 @@ Stretching-only iPhone app (Expo SDK 58, expo-router, TypeScript). The person ty
 - `src/lockScreen.ios.ts`: starts, updates and ends it, and handles its Pause and Skip buttons (iOS 17 and later). `lockScreen.ts` is the do-nothing version for web
 - `assets/lock/`, `src/pictures.ts`: a small picture of each stretch for the Lock Screen. Remake them if `figures.ts` changes
 - `src/home.tsx`: the home screen's text field (a real input that opens `new` with the words filled in) and small icons
-- `app/`: `index` ("Today first": today's routine as the big card, body areas, text field pinned at the bottom), `new` (issue, minutes, limits), `routine/[id]` (swipeable cards), `howto/[id]`, `plan/[id]` (minutes, reminders, remove, delete), `reminders/[id]`, `play/[id]` (timer), `done/[id]`, `browse`
+- `app/`: `index` ("Today first": today's routine as the big card, body areas, text field pinned at the bottom), `new` (where it's tight, what your day looks like, own words, minutes, limits), `routine/[id]` (swipeable cards), `howto/[id]`, `plan/[id]` (minutes, reminders, remove, delete), `reminders/[id]`, `play/[id]` (timer), `done/[id]`, `browse`
 - `web/`: the earlier single-page web prototype, with its own copy of the library. `python3 build.py` there builds it. Changes do not sync by themselves
 
 ## Decisions so far
@@ -36,6 +36,7 @@ Stretching-only iPhone app (Expo SDK 58, expo-router, TypeScript). The person ty
 - Plan like a stretching specialist: rounds, holds and sessions a day depend on the issue. The first three stretches are the key ones and get the most rounds
 - Every stretch has a full walkthrough: setup, moves, hold, coming out, where it is felt, common mistake
 - Issues are matched on the phone, not with AI
+- The builder asks two things: where it feels tight (up to 3, these lead the routine) and what the day looks like (optional, up to 2: desk work, sports and so on). They are saved in `plan.issue` as picked names then own words, joined with "; " (`joinIssue`, `splitIssue`)
 
 - During a session, tap anywhere on the dark panel to pause and swipe to skip or go back. Back and Skip buttons stay for anyone who can't swipe
 - Check new screens at 390 x 844 and 375 x 667

@@ -30,9 +30,19 @@ export function allowed(limits: Limit[]) {
     !(r.p?.includes(LIB[id].pos) || LIB[id].loads.some((a) => r.j?.includes(a)) || r.m?.some((m) => T[m].has(id)) || r.x?.includes(id)));
 }
 
+/** What the builder saves: picked issue names, then the person's own words, joined with "; ". */
+export const joinIssue = (picked: string[], text: string) => [...picked, text.trim()].filter(Boolean).join('; ');
+const byName = (n: string) => ISSUES.find((i) => i.name.toLowerCase() === n.trim().toLowerCase());
+export function splitIssue(issue: string) {
+  const parts = issue.split(/\s*;\s*/).filter(Boolean);
+  return { picked: parts.filter((x) => byName(x)).map((x) => byName(x)!.name), text: parts.filter((x) => !byName(x)).join('; ') };
+}
+/** Picked issues come first, in the order picked (where it's tight, then the person's day), then matches from their own words. */
 export function findIssues(text: string): Issue[] {
-  const exact = ISSUES.find((i) => i.name.toLowerCase() === text.trim().toLowerCase());
-  return exact ? [exact] : ISSUES.filter((i) => i.match.test(text)).slice(0, 4);
+  const { picked, text: own } = splitIssue(text);
+  const first = picked.map((n) => byName(n)!);
+  const more = own ? ISSUES.filter((i) => !first.includes(i) && i.match.test(own)) : [];
+  return [...first, ...more].slice(0, 4);
 }
 
 // The most easily irritated problem sets the dose when several are mentioned.
@@ -61,7 +71,7 @@ const list = (a: string[]) => (a.length < 2 ? a.join('') : a.slice(0, -1).join('
 
 export function makePlan(text: string, mins: number, chosen: string[], old?: Plan): Result {
   const t = text.trim();
-  if (!t) return { ok: false, message: 'Tell me what feels tight or sore first.' };
+  if (!t) return { ok: false, message: 'Pick where it feels tight, or describe it, first.' };
   if (STOP.test(t)) return { ok: false, message: 'What you describe needs medical care now, not stretching. Call your local emergency number (911 in the US) or go to urgent care.' };
   const issues = findIssues(t);
   if (!issues.length) return { ok: false, message: 'Can you name the body part? For example: stiff neck, tight hips, sore calves. You can also pick from Browse.' };

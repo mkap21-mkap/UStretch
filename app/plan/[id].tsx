@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { LIB } from '../../src/data';
 import { Figure } from '../../src/Figure';
-import { doneToday, doseText, minutes, perDay, session, type Plan } from '../../src/plan';
+import { doneToday, doseText, minutes, perDay, session, splitIssue, type Plan } from '../../src/plan';
 import { clock } from '../../src/reminderTimes';
 import { usePlanScreen, useStore } from '../../src/store';
 import { C, POS_COLOR } from '../../src/theme';
@@ -18,7 +18,7 @@ export default function PlanSheet() {
   if (!plan) return lost ? <Redirect href="/" /> : null;
   const [, , , daily, advice] = plan.dose, mins = minutes(plan);
 
-  const edit = () => { setDraft({ text: plan.issue, mins: plan.mins, limits: plan.limits, editing: plan.id }); router.push('/new'); };
+  const edit = () => { setDraft({ ...splitIssue(plan.issue), mins: plan.mins, limits: plan.limits, editing: plan.id }); router.push('/new'); };
   const del = () => { const at = plans.indexOf(plan); router.dismissTo('/'); remove(plan.id); toast('Routine deleted', () => restore(plan, at)); };
 
   return (
