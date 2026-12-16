@@ -23,12 +23,14 @@ Stretching-only iPhone app (Expo SDK 58, expo-router, TypeScript). The person ty
 - `src/SessionActivity.tsx`: Lock Screen and Dynamic Island view. iOS runs it on its own, so it can only use `@expo/ui` pieces, its props and things declared inside the function
 - `src/lockScreen.ios.ts`: starts, updates and ends it, and handles its Pause and Skip buttons (iOS 17 and later). `lockScreen.ts` is the do-nothing version for web
 - `assets/lock/`, `src/pictures.ts`: a small picture of each stretch for the Lock Screen. Remake them if `figures.ts` changes
-- `app/`: `index` (tap a body part), `new` (issue, minutes, limits), `routine/[id]` (swipeable cards), `howto/[id]`, `plan/[id]` (minutes, reminders, remove, delete), `reminders/[id]`, `play/[id]` (timer), `done/[id]`, `browse`
+- `src/home.tsx`: the home screen's text field (a real input that opens `new` with the words filled in) and small icons
+- `app/`: `index` ("Today first": today's routine as the big card, body areas, text field pinned at the bottom), `new` (issue, minutes, limits), `routine/[id]` (swipeable cards), `howto/[id]`, `plan/[id]` (minutes, reminders, remove, delete), `reminders/[id]`, `play/[id]` (timer), `done/[id]`, `browse`
 - `web/`: the earlier single-page web prototype, with its own copy of the library. `python3 build.py` there builds it. Changes do not sync by themselves
 
 ## Decisions so far
 
 - Design B, "One thumb" (chosen Dec 2026): picture on top, every main control in the bottom half, one big button per screen. Poster colours: red, yellow and cream, kept clean. Colour shows position (sitting, standing, kneeling, floor)
+- Home screen option C, "Today first" (chosen Dec 2026). The describe bar must be a real text field, never a button that looks like one
 - Heads are the round faces with closed eyes and a smile; bodies have separate, outlined arms
 - No mention of Claude in the app
 - Plan like a stretching specialist: rounds, holds and sessions a day depend on the issue. The first three stretches are the key ones and get the most rounds
