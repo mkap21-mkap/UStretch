@@ -1,0 +1,143 @@
+// Turns what someone typed into a routine, then into a timed session. No UI in here, so it can be tested alone.
+import { DOSE, ISSUES, LIB, LIMITS, POSITIONS, STOP, STRETCHES, T, WARN } from './data.ts';
+import type { Dose, Issue, Limit } from './data.ts';
+
+export type Feel = 'Looser' | 'Same' | 'Worse';
+export type Plan = {
+  id: string; title: string; issue: string; why: string; note: string;
+  limits: string[]; cap: number; mins: number; dose: Dose; pool: string[];
+  days: string[]; today: { date: string; count: number } | null;
+  level: -1 | 0 | 1; feel: { date: string; value: Feel } | null;
+  reminders: string[]; // "HH:MM", empty when off
+  remindDays?: number[]; // 0 is Sunday; missing means every day
+};
+export type Item = { id: string; key: boolean; rounds: number; hold: number };
+export type Step = { id: string; hold: number; side: '' | 'Left side' | 'Right side'; round: number; rounds: number; prep: number };
+export type Result = { ok: true; plan: Plan } | { ok: false; message: string };
+
+const SETUP = 12, PREP = 6, REST = 10;
+export const REP = 5; // seconds per slow rep
+
+export const isMoving = (id: string) => T.dyn.has(id);
+const sides = (id: string) => (LIB[id].two ? 2 : 1);
+// a longer pause the first time, to get into position
+const gap = (id: string, round: number, second = false) => (round > 1 ? (LIB[id].two ? PREP : REST) : second ? PREP : SETUP);
+
+export const limitsFor = (text: string, chosen: string[]) => LIMITS.filter((l) => chosen.includes(l[0]) || l[2].test(text));
+export function allowed(limits: Limit[]) {
+  return (id: string) => limits.every(([, , , r]) =>
+    r.keep?.split(' ').includes(id) ||
+    !(r.p?.includes(LIB[id].pos) || LIB[id].loads.some((a) => r.j?.includes(a)) || r.m?.some((m) => T[m].has(id)) || r.x?.includes(id)));
+}
+
+export function findIssues(text: string): Issue[] {
+  const exact = ISSUES.find((i) => i.name.toLowerCase() === text.trim().toLowerCase());
+  return exact ? [exact] : ISSUES.filter((i) => i.match.test(text)).slice(0, 4);
+}
+
+// The most easily irritated problem sets the dose when several are mentioned.
+const CAREFUL = ['disc', 'sten', 'frozen', 'sciatic', 'nervehand', 'preg', 'arth', 'plantar', 'jaw', 'tendon', 'pelvic', 'period', 'back', 'neck'];
+export function doseKey(issues: Issue[], limits: Limit[]) {
+  const keys = issues.map((i) => i.dose);
+  if (limits.some((l) => l[0] === 'preg')) return 'preg';
+  return CAREFUL.find((k) => keys.includes(k)) ?? keys[0] ?? 'mob';
+}
+
+export function pickStretches(issues: Issue[], limits: Limit[]): string[] {
+  const ok = allowed(limits), ids: string[] = [];
+  const add = (id?: string) => { if (id && ok(id) && !ids.includes(id)) ids.push(id); };
+  for (let i = 0; i < 12; i++) for (const issue of issues) add(issue.ids[i]);
+  if (ids.length < 7) {
+    const want = issues.flatMap((i) => i.ids).map((id) => LIB[id].areas[0]);
+    const score = (id: string) => LIB[id].areas.reduce((s, a, k) => s + want.filter((w) => w === a).length / (k + 1), 0);
+    STRETCHES.map((s) => s.id).filter((id) => !ids.includes(id) && ok(id) && score(id) > 0)
+      .sort((a, b) => score(b) - score(a)).slice(0, 7 - ids.length).forEach(add);
+  }
+  if (ids.length < 4) ISSUES.find((i) => i.dose === 'gentle')!.ids.filter((id) => ok(id) && !ids.includes(id)).slice(0, 5 - ids.length).forEach(add);
+  return ids.slice(0, 12);
+}
+
+const list = (a: string[]) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+
+export function makePlan(text: string, mins: number, chosen: string[], old?: Plan): Result {
+  const t = text.trim();
+  if (!t) return { ok: false, message: 'Tell me what feels tight or sore first.' };
+  if (STOP.test(t)) return { ok: false, message: 'What you describe needs medical care now, not stretching. Call your local emergency number (911 in the US) or go to urgent care.' };
+  const issues = findIssues(t);
+  if (!issues.length) return { ok: false, message: 'Can you name the body part? For example: stiff neck, tight hips, sore calves. You can also pick from Browse.' };
+  const limits = limitsFor(t, chosen), pool = pickStretches(issues, limits);
+  if (pool.length < 3) return { ok: false, message: 'Those limits rule out most stretches for this. Ask a physical therapist for moves that fit you, or change the limits.' };
+  const notes = limits.map((l) => l[4]).filter(Boolean) as string[];
+  if (WARN.test(t)) notes.unshift('Have a clinician check this before you stretch it.');
+  return {
+    ok: true,
+    plan: {
+      id: old?.id ?? Date.now().toString(36), title: issues[0].name, issue: t,
+      why: issues.length > 1 ? `Covers ${list(issues.map((i) => i.name.toLowerCase()))}.` : '',
+      note: notes.join(' '), limits: chosen, cap: Math.min(60, ...limits.map((l) => l[3].cap ?? 60)), mins,
+      dose: DOSE[doseKey(issues, limits)], pool, days: old?.days ?? [], today: old?.today ?? null, level: 0, feel: null,
+      reminders: old?.reminders ?? [], remindDays: old?.remindDays,
+    },
+  };
+}
+
+const cost = (x: Item) => { let s = 0; for (let r = 1; r <= x.rounds; r++) s += x.hold + gap(x.id, r) + (LIB[x.id].two ? x.hold + gap(x.id, r, true) : 0); return s; };
+export const seconds = (a: Item[]) => a.reduce((s, x) => s + cost(x), 0);
+
+/** The first three stretches get the full rounds, the next three one fewer, the rest are support. */
+export function session(p: Plan): Item[] {
+  const [R, H, N] = p.dose, time = p.mins * 60;
+  const want = (i: number) => Math.max(1, Math.min(4, Math.max(1, R - (i < 3 ? 0 : i < 6 ? 1 : 2)) + (p.level > 0 && i < 3 ? 1 : 0)));
+  const a: Item[] = p.pool.map((id, i) => isMoving(id)
+    ? { id, key: i < 3, rounds: Math.min(2, want(i)), hold: N * REP }
+    : { id, key: i < 3, rounds: want(i), hold: Math.min(p.cap, H) });
+  while (a.length > 3 && seconds(a) > time * 1.08) a.pop();
+  for (let k = a.length - 1; k >= 0; k--) while (a[k].rounds > 1 && seconds(a) > time * 1.1) a[k].rounds--;
+  for (let m = 2; m <= R; m++) for (const x of a)
+      if (!isMoving(x.id) && x.rounds === m - 1 && seconds(a) + sides(x.id) * (x.hold + gap(x.id, m)) <= time * 1.04) x.rounds = m;
+  for (let k = 0; k < 3; k++) for (const x of a)
+      if (!isMoving(x.id) && x.hold + 5 <= p.cap && seconds(a) + 5 * x.rounds * sides(x.id) <= time * 1.02) x.hold += 5;
+  // after a bad check-in: the same stretches, one round fewer and shorter holds
+  if (p.level < 0) for (const x of a) { x.rounds = Math.max(1, x.rounds - 1); x.hold = Math.max(10, x.hold - (isMoving(x.id) ? 2 * REP : 10)); }
+  return a.sort((x, y) => POSITIONS.indexOf(LIB[x.id].pos) - POSITIONS.indexOf(LIB[y.id].pos));
+}
+
+export const steps = (p: Plan): Step[] => session(p).flatMap((x) =>
+  Array.from({ length: x.rounds }, (_, r) => (LIB[x.id].two ? (['Left side', 'Right side'] as const) : ([''] as const))
+    .map((side) => ({ id: x.id, hold: x.hold, side, round: r + 1, rounds: x.rounds, prep: gap(x.id, r + 1, side === 'Right side') }))).flat());
+
+export const minutes = (p: Plan) => Math.max(1, Math.round(seconds(session(p)) / 60));
+export const doseText = (x: Item) =>
+  (x.rounds > 1 ? `${x.rounds} × ` : '') + (isMoving(x.id) ? `${Math.round(x.hold / REP)} slow reps` : `${x.hold} sec`) + (LIB[x.id].two ? ' each side' : '');
+/** The full walkthrough for one stretch, using the routine's dose when there is one. */
+export function walkthrough(id: string, x?: { hold: number; rounds: number }): string[] {
+  const l = LIB[id];
+  return [
+    ...l.steps,
+    isMoving(id)
+      ? `Breathe steadily and do ${x ? `${Math.round(x.hold / REP)} slow reps` : '8 to 10 slow reps'}`
+      : `Hold for ${x ? x.hold : '20 to 30'} seconds, breathing slowly. Ease off if the pull grows`,
+    l.out,
+    ...(l.two ? ['Change sides and repeat'] : []),
+    ...(x && x.rounds > 1 ? [`Rest for a few breaths, then repeat until you’ve done ${x.rounds} rounds`] : []),
+  ];
+}
+export const perDay = (n: number) => ['', 'Once', 'Twice', 'Three times'][n] + ' a day';
+
+export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const daysAgo = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
+export const doneToday = (p: Plan) => (p.today?.date === dayKey() ? p.today.count : 0);
+export function streak(p: Plan) { let n = 0, i = p.days.includes(dayKey()) ? 0 : 1; while (p.days.includes(dayKey(daysAgo(i++)))) n++; return n; }
+
+export function completed(p: Plan): Plan {
+  const d = dayKey();
+  return { ...p, today: { date: d, count: doneToday(p) + 1 }, days: p.days.includes(d) ? p.days : [...p.days, d].slice(-400) };
+}
+export function checkIn(p: Plan, value: Feel): Plan {
+  return { ...p, feel: { date: dayKey(), value }, level: value === 'Worse' ? -1 : value === 'Looser' && p.days.length >= 6 ? 1 : 0 };
+}
+export function swapFor(p: Plan, id: string): string | null {
+  const l = LIB[id], ok = allowed(limitsFor(p.issue, p.limits));
+  const score = (x: (typeof STRETCHES)[number]) => (x.areas[0] === l.areas[0] ? 3 : 0) + x.areas.filter((a) => l.areas.includes(a)).length + (x.pos === l.pos ? 0.5 : 0);
+  return STRETCHES.filter((x) => !p.pool.includes(x.id) && ok(x.id) && x.areas.some((a) => l.areas.includes(a))).sort((a, b) => score(b) - score(a))[0]?.id ?? null;
+}

@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { DOSE, ISSUES, LIB, LIMITS, SOURCES, STOP, STRETCHES, T } from '../src/data.ts';
+import { figure } from '../src/figures.ts';
+import { allowed, checkIn, completed, limitsFor, makePlan, minutes, session, steps, swapFor, type Plan } from '../src/plan.ts';
+import { COMMON, SPOTS } from '../src/spots.ts';
+import { clock, MAX_TIMES, nextTime, planReminders } from '../src/reminderTimes.ts';
+import { advance, begin, SLEPT } from '../src/session.ts';
+
+const plan = (text: string, mins = 10, limits: string[] = []): Plan => { const r = makePlan(text, mins, limits); assert.ok(r.ok, `${text}: ${r.ok ? '' : r.message}`); return r.plan; };
+
+test('library is consistent', () => {
+  assert.equal(new Set(STRETCHES.map((s) => s.id)).size, STRETCHES.length);
+  for (const i of ISSUES) { assert.ok(DOSE[i.dose], i.name); for (const id of i.ids) assert.ok(LIB[id], `${i.name}: ${id}`); }
+  for (const k in T) for (const id of T[k]) assert.ok(LIB[id], `${k}: ${id}`);
+  assert.ok(SOURCES.every(([, u]) => u.startsWith('https://')));
+});
+test('every stretch has a full walkthrough', () => {
+  for (const s of STRETCHES) {
+    assert.ok(s.steps.length >= 5 && s.out && s.feel && s.avoid, s.id);
+    for (const t of [...s.steps, s.out, s.feel, s.avoid]) assert.ok(/^[A-Z]/.test(t) && !/[.;|]$/.test(t), `${s.id}: ${t}`);
+  }
+});
+test('every figure draws without bad numbers', () => {
+  for (const s of STRETCHES) { const f = figure(s.id); assert.ok(f.length > 3, s.id); assert.ok(!JSON.stringify(f).match(/NaN|undefined|null,/), s.id); }
+});
+test('every issue builds a routine that fits the time, with and without each limit', () => {
+  for (const i of ISSUES) for (const m of [5, 10, 15, 25]) { const n = minutes(plan(i.name, m)); assert.ok(n <= m * 1.2, `${i.name} ${m} -> ${n}`); }
+  for (const i of ISSUES) for (const l of LIMITS) { const p = plan(i.name, 10, [l[0]]), ok = allowed(limitsFor(i.name, [l[0]])); assert.ok(p.pool.every(ok), `${l[0]} leaked into ${i.name}`); }
+});
+test('emergencies are never given a routine', () => {
+  for (const t of ['worst headache of my life', 'stiff neck and fever', 'my calf is swollen and red', 'back pain and I lost bladder control', 'chest pain down my arm']) assert.equal(makePlan(t, 10, []).ok, false, t);
+  for (const i of ISSUES) assert.ok(!STOP.test(i.name), i.name);
+});
+test('dose follows the issue', () => {
+  assert.equal(plan('plantar fasciitis').dose[3], 3);
+  assert.ok(plan('tight hamstrings').dose[1] > plan('frozen shoulder').dose[1]);
+  assert.equal(plan('herniated disc and tight hips').dose, DOSE.disc);
+});
+test('check-ins change the next session', () => {
+  let p = completed(plan('tight hips')); const before = steps(p).length;
+  assert.ok(steps(checkIn(p, 'Worse')).length < before);
+  assert.equal(checkIn(p, 'Looser').level, 0);
+  p = { ...p, days: ['1', '2', '3', '4', '5', '6'] }; assert.equal(checkIn(p, 'Looser').level, 1);
+});
+test('swaps respect limits', () => {
+  const p = plan('tight hips', 10, ['knee']), ok = allowed(limitsFor(p.issue, p.limits));
+  for (const id of p.pool) { const to = swapFor(p, id); if (to) assert.ok(ok(to) && !p.pool.includes(to)); }
+});
+test('reminders match the chosen times and days', () => {
+  assert.deepEqual(planReminders('x', ['07:45']), [{ key: 'x-07:45', hour: 7, minute: 45 }]);
+  const week = planReminders('x', ['10:00', '16:30'], [1, 5]);
+  assert.deepEqual(week.map((r) => [r.weekday, r.hour, r.minute]), [[2, 10, 0], [6, 10, 0], [2, 16, 30], [6, 16, 30]]);
+  assert.equal(new Set(week.map((r) => r.key)).size, 4);
+  assert.equal(planReminders('x', ['10:00', '10:00']).length, 1);
+  let t: string[] = []; for (let i = 0; i < MAX_TIMES; i++) t = [...t, nextTime(t)];
+  assert.equal(new Set(t).size, MAX_TIMES);
+});
+test('every spot and shortcut opens a real issue', () => {
+  for (const x of SPOTS) { assert.ok(LIB[x.figure] && x.issues.length >= 3, x.key); for (const n of x.issues) assert.ok(ISSUES.some((i) => i.name === n), n); }
+  for (const n of COMMON) assert.ok(ISSUES.some((i) => i.name === n), n);
+  assert.deepEqual(['00:05', '12:00', '16:30'].map(clock), ['12:05 AM', '12:00 PM', '4:30 PM']);
+});
+test('the session clock keeps time, carries over, and waits after a freeze', () => {
+  const s = steps(plan('tight hips'));
+  let p = begin(s, 0, true), time = 0, done = false, cues = 0;
+  while (!done) { const r = advance(s, p, 730); time += 730; p = r.phase; done = r.finished; cues += r.cues.length; assert.ok(time < 3_600_000); }
+  const want = s.reduce((n, x) => n + (x.prep + x.hold) * 1000, 0);
+  assert.ok(Math.abs(time - want) <= 730, `${time} vs ${want}`);
+  assert.equal(cues, s.length * 2);
+  const start = begin(s, 0, true), r = advance(s, start, SLEPT + 1);
+  assert.ok(r.slept && r.phase === start);
+});

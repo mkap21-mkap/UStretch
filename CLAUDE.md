@@ -1,0 +1,54 @@
+# YouStretch
+
+Stretching-only iPhone app (Expo SDK 58, expo-router, TypeScript). The person types an issue and gets a daily routine, then a guided timer. Everything runs on the phone; there is no server.
+
+## Commands
+
+- `npm install`, then `npx expo run:ios` (needs a Mac with Xcode)
+- `npm test`: library, dose, limit and safety checks. Run after any change to `src/data.ts` or `src/plan.ts`
+- `npm run check`: types
+- `npx expo export --platform ios`: checks that the iPhone bundle builds, works without a Mac
+
+## Layout
+
+- `src/data.ts`: 137 stretches, 53 issues, doses, limits, warning signs, sources
+- `src/plan.ts`: picks stretches, sets rounds and holds, check-ins, walkthrough text. No UI
+- `src/figures.ts`: drawings as simple shapes. `BUST` holds the head-and-shoulders poses; the rest come from each stretch's `pose` string
+- `src/spots.ts`: the six body parts on the home screen and the issues each opens
+- `src/HowTo.tsx`: one step at a time, used from the routine and during a session
+- `src/reminders.ts`, `src/reminderTimes.ts`: notifications at the times and days the person picks, scheduled on the phone
+- `src/session.ts`: the session clock. Pure, tested
+- `src/SessionActivity.tsx`: Lock Screen and Dynamic Island view. iOS runs it on its own, so it can only use `@expo/ui` pieces, its props and things declared inside the function
+- `src/lockScreen.ios.ts`: starts, updates and ends it, and handles its Pause and Skip buttons (iOS 17 and later). `lockScreen.ts` is the do-nothing version for web
+- `assets/lock/`, `src/pictures.ts`: a small picture of each stretch for the Lock Screen. Remake them if `figures.ts` changes
+- `app/`: `index` (tap a body part), `new` (issue, minutes, limits), `routine/[id]` (swipeable cards), `howto/[id]`, `plan/[id]` (minutes, reminders, remove, delete), `reminders/[id]`, `play/[id]` (timer), `done/[id]`, `browse`
+- `web/`: the earlier single-page web prototype, with its own copy of the library. `python3 build.py` there builds it. Changes do not sync by themselves
+
+## Decisions so far
+
+- Design B, "One thumb" (chosen Dec 2026): picture on top, every main control in the bottom half, one big button per screen. Poster colours: red, yellow and cream, kept clean. Colour shows position (sitting, standing, kneeling, floor)
+- Heads are the round faces with closed eyes and a smile; bodies have separate, outlined arms
+- No mention of Claude in the app
+- Plan like a stretching specialist: rounds, holds and sessions a day depend on the issue. The first three stretches are the key ones and get the most rounds
+- Every stretch has a full walkthrough: setup, moves, hold, coming out, where it is felt, common mistake
+- Issues are matched on the phone, not with AI
+
+- During a session, tap anywhere on the dark panel to pause and swipe to skip or go back. Back and Skip buttons stay for anyone who can't swipe
+- Check new screens at 390 x 844 and 375 x 667
+
+- iOS freezes locked apps, so a soft tone plays under the chimes to keep a session running. With chimes off, locking pauses the session
+- If a server is added, the plan is Supabase and Vercel. Nothing needs one yet
+
+## Safety rules to keep
+
+- Warning signs in `STOP` never get a routine
+- Limits (pregnancy, osteoporosis, disc problem and so on) must filter every path: build, swap and add
+- No diagnosis and no promise of a cure
+
+## Still to do
+
+- Run on a real iPhone: Lock Screen timer and its buttons, a full locked session, reminders, time picker, swipes, chimes in silent mode, vibration
+- Ideas from design C, not started: sideways timer, Home Screen widgets
+- Replace the placeholder bundle ID `com.youstretch.app`
+- Have a physical therapist review `src/data.ts`
+- App Store listing, screenshots and privacy details

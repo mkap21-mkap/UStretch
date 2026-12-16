@@ -1,0 +1,53 @@
+Head and neck|Tension headaches|tension.?headache|headache|nosetoarmpit eartoshoulder skullrelease chinnod doorway upperround shrugdrop chairback jawrelax frontneck thread ;neck
+Head and neck|Stiff neck|stiff neck|neck (pain|ache|tension|tight)|sore neck|crick|tight neck|neck|eartoshoulder nosetoarmpit neckturn chinnod chairgrip frontneck shoulderrolls upperround openbook necksupine ;neck
+Head and neck|Text neck|text.?neck|phone|looking down|forward head|chinnod towelneck nosetoarmpit frontneck doorway chairback bladesqueeze upperround wallslide ;neck
+Head and neck|Jaw tension or clenching|jaw|tmj|tmd|clench|grind(ing)? (my )?teeth|jawrelax jawopen jawside chinnod eartoshoulder frontneck nosetoarmpit shoulderrolls bellybreath ;jaw
+Shoulders and arms|Tight shoulders|shoulder|crossbody doorway shoulderrolls triceps selfhug thread clasp shrugdrop eaglearms puppy lat ;mob
+Shoulders and arms|Frozen shoulder|frozen shoulder|adhesive capsul|pendulum fingerwalk stickrotate crossbody shelfarmpit towelback wallslide shrugdrop ;frozen
+Shoulders and arms|Rotator cuff stiffness|rotator|cuff|impinge|pendulum crossbody stickrotate sleeper doorway bladesqueeze thread wallslide ;cuff
+Shoulders and arms|Tight chest and rounded shoulders|rounded shoulder|chest|pec(s|toral)?\b|hunch|slouch|postur|doorway highdoor wallchest clasp chairback bladesqueeze pillowchest openbook wallslide ;mob
+Shoulders and arms|Tight upper arms|tricep|bicep|upper arm|triceps walltriceps wallchest clasp towelback chairprayer forearmturn ;mob
+Shoulders and arms|Tennis or golfer's elbow|elbow|epicondyl|wristext wristflex forearmturn prayer tablewrist triceps wristcircle crossbody ;tendon
+Shoulders and arms|Wrist pain from typing|wrist|typing|forearm|mouse|wristflex wristext prayer tendonglide fingerspread wristcircle forearmturn tablewrist revprayer ;tendon
+Shoulders and arms|Carpal tunnel|carpal|median nerve|tendonglide wristflex wristext fingerspread wristcircle forearmturn eartoshoulder doorway ;nervehand
+Shoulders and arms|Sore thumbs|thumb|de ?quervain|thumbweb thumbtuck fingerspread wristcircle forearmturn tendonglide wristext ;tendon
+Shoulders and arms|Stiff fingers or hands|finger|hand(s)?\b|knuckle|grip|fingerspread tendonglide fingerlift thumbweb prayer wristcircle wristflex wristext ;tendon
+Back|Upper back tightness|upper.?back|mid.?back|shoulder blade|knots?\b|thoracic|thread openbook upperround chairback catcow eaglearms selfhug desklean puppy towelext lungetwist ;mob
+Back|Lower back stiffness|low(er)?.?back|lumbar|stiff back|back (pain|ache|tight)|sore back|catcow onekneechest kneerolls child pelvictilt hipflexor lyingfour lyingtwist straphamstring seatcat kneeschest ;back
+Back|Sciatica|sciatic|pain down (my|the) leg|lyingfour onekneechest oppshoulder seatedfour pelvictilt kneerolls catcow straphamstring rest90 ;sciatic
+Back|Herniated or bulging disc|herniat|slipped dis[ck]|bulging dis[ck]|pronelying sphinx pressup pelvictilt hipflexor lyingfour rest90 standext ;disc
+Back|Spinal stenosis|stenosis|onekneechest kneeschest pelvictilt chairfold child seatcat kneerolls rest90 hipflexor ;sten
+Back|Tight sides or ribs|oblique|side (stitch|pain|tight)|tight sides?|ribs?\b|rib ?cage|quadratus|ql\b|sidebend seatside doorside gate sidechild openbook overreach shelfarmpit ;mob
+Hips and pelvis|Tight hips|tight hips?|hip flexor|hips?\b|psoas|hipflexor couch lyingfour standlunge butterfly pigeon edgebed ninety lizard chairlunge crossedlean ;flex
+Hips and pelvis|Deep glute or piriformis pain|piriformis|glute|butt(ock)?s?\b|tailbone|lyingfour oppshoulder seatedfour pigeon floortwist cowface tablepigeon ninety onekneechest ;mob
+Hips and pelvis|Outer hip or IT band|it.?band|iliotibial|outer (hip|thigh)|bursitis|crossedlean oppshoulder strapacross cowface lyingfour standquad hipflexor doorside ;mob
+Hips and pelvis|Tight inner thighs|groin|inner thigh|adductor|butterfly sidelunge chairgroin straddle frog reclinedbutterfly widefold gate happybaby ;flex
+Hips and pelvis|Pelvic floor tension|pelvic|pelvis|bellybreath happybaby widechild deepsquat reclinedbutterfly butterfly kneeschest lyingfour hipflexor ;pelvic
+Hips and pelvis|Period cramps|period|menstrua|cramps|dysmenor|child catcow bellybreath kneerolls reclinedbutterfly lyingtwist kneeschest sphinx happybaby ;period
+Legs and feet|Tight hamstrings|hamstring|touch my toes|back of (my )?(thigh|leg)|straphamstring doorham chairham stepham seatedfold onelegfold downdog pyramid ragdoll legswall ;flex
+Legs and feet|Tight quads|quad|front of (my )?thigh|standquad sidequad pronequad hipflexor couch edgebed kneelback shinkneel ;flex
+Legs and feet|Stiff or achy knees|knee|runner'?s knee|patell|heelslide straphamstring standquad wallcalf sidequad heelprop chairham bentcalf crossedlean ;knee
+Legs and feet|Tight calves|cal(f|ves)|charley|leg cramps?|wallcalf bentcalf towelcalf stepdrop downdog anklerock chaircalf pyramid anklecircle ;calf
+Legs and feet|Shin splints|shin|wallcalf bentcalf toedrag seatshin shinkneel towelcalf anklecircle anklerock ;shin
+Legs and feet|Achilles tightness|achilles|wallcalf bentcalf towelcalf chaircalf anklerock anklecircle footroll straphamstring ;achilles
+Legs and feet|Heel pain or plantar fasciitis|plantar|heel|arch(es)?\b|toepull towelcalf wallcalf bentcalf footroll walltoe stepdrop toespread straphamstring ;plantar
+Legs and feet|Stiff ankles|ankle|anklecircle anklerock bentcalf wallcalf seatshin toedrag deepsquat ;calf
+Legs and feet|Sore feet or toes|foot|feet|toes?\b|bunion|footroll toespread bigtoe toepull anklecircle walltoe towelcalf toesit ;calf
+Daily life|Desk and computer work|desk|computer|office|sitting|sit all day|gaming|chairback doorway hipflexor nosetoarmpit desklean seatedfour wristflex chairtwist bladesqueeze chairham shoulderrolls ;desk
+Daily life|Long drives or flights|driv|car\b|truck|flight|fly|plane|travel|commut|standlunge doorway chairham seatedfour chairtwist wallcalf anklecircle eartoshoulder standext lat ;travel
+Daily life|On my feet all day|on my feet|standing all day|nurse|retail|server|warehouse|wallcalf footroll legswall hipflexor onekneechest toepull standquad lyingfour towelcalf ;stand
+Daily life|Lifting or yard work|lift(ing)?\b|garden|yard|mov(ing|ed) (boxes|furniture|house)|catcow onekneechest hipflexor child standext lat straphamstring openbook wristflex ;stand
+Daily life|Carrying a baby or feeding|baby|breastfe|nursing|toddler|doorway chairback upperround eartoshoulder wristext thumbweb catcow hipflexor selfhug ;desk
+Daily life|Morning stiffness|morning|wake up|waking|get out of bed|fullreach kneerolls onekneechest catcow openbook child eartoshoulder wallcalf overreach ;morn
+Daily life|Unwinding before bed|bed(time)?\b|sleep|unwind|relax|stress|anxi|bellybreath legswall child reclinedbutterfly kneerolls upperround eartoshoulder jawrelax lyingtwist ;bed
+Daily life|All-over tightness|full.?body|whole body|all over|everything|general|flexib|eartoshoulder doorway catcow openbook hipflexor straphamstring lyingfour wallcalf child standquad ;mob
+Sports|Running|run(ning|ner)?\b|jog|marathon|wallcalf bentcalf hipflexor standquad straphamstring lyingfour crossedlean toepull ;sport
+Sports|Cycling|cycl|bik(e|ing)|peloton|hipflexor standquad chairback lyingfour straphamstring doorway frontneck thread wristext ;sport
+Sports|Weight training|gym|weights?\b|bench|deadlift|bodybuild|workout|doorway lat hipflexor couch straphamstring triceps openbook wallcalf wristflex pigeon ;sport
+Sports|Squat depth|squat|deepsquat anklerock bentcalf hipflexor butterfly frog ninety sidelunge puppy ;flex
+Sports|Swimming|swim|lat doorway triceps sleeper openbook puppy crossbody anklecircle shinkneel ;sport
+Sports|Golf or racket sports|golf|tennis|pickleball|racket|openbook chairtwist crossbody lungetwist hipflexor wristext wristflex seatside lyingfour wallcalf ;sport
+Sports|Basketball, soccer or court sports|basketball|soccer|football|volleyball|sidelunge hipflexor wallcalf straphamstring standquad butterfly lungetwist anklerock lyingfour ;sport
+Life stages|Pregnancy aches|pregnan|trimester|expecting|seatcat chairgroin butterfly seatside doorway seatedfour wallcalf chaircalf shoulderrolls eartoshoulder widechild ;preg
+Life stages|Gentle chair stretches|chair|wheelchair|seated|elderly|senior|older|shoulderrolls eartoshoulder seatcat seatside chairtwist chairham chaircalf seatedfour chairchest anklecircle wristflex ;gentle
+Life stages|Arthritis stiffness|arthrit|seatcat shoulderrolls neckturn kneerolls heelslide fingerspread wristcircle anklecircle onekneechest wallcalf butterfly ;arth

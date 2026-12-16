@@ -1,0 +1,48 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { LIB } from './data';
+import type { Plan } from './plan';
+import { syncReminders } from './reminders';
+
+const KEY = 'youstretch.v1';
+type Draft = { text: string; mins: number; limits: string[]; editing: string | null };
+type Store = {
+  ready: boolean; plans: Plan[]; draft: Draft; lastPlan: string | null; sound: boolean;
+  setDraft: (d: Partial<Draft>) => void; put: (p: Plan) => void; remove: (id: string) => void; restore: (p: Plan, at: number) => void;
+  setLast: (id: string) => void; setSound: (on: boolean) => void;
+};
+const Ctx = createContext<Store | null>(null);
+export const useStore = () => useContext(Ctx)!;
+/** Screens stay blank, rather than jumping home, while they close after their routine is deleted. */
+export function usePlanScreen(id?: string) { const plan = usePlan(id); const had = useRef(!!plan); return { plan, lost: !plan && !had.current }; }
+export const usePlan = (id?: string) => useStore().plans.find((p) => p.id === id);
+
+const valid = (p: any): p is Plan => !!p?.id && Array.isArray(p.pool) && p.pool.length > 0 && p.pool.every((i: string) => LIB[i]) && Array.isArray(p.dose) && Array.isArray(p.days);
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [ready, setReady] = useState(false);
+  const [plans, setPlans] = useState<Plan[]>([]);
+  const [sound, setSound] = useState(true);
+  const [lastPlan, setLast] = useState<string | null>(null);
+  const [draft, setDraftState] = useState<Draft>({ text: '', mins: 10, limits: [], editing: null });
+  const writing = useRef(Promise.resolve());
+
+  useEffect(() => {
+    AsyncStorage.getItem(KEY).then((raw) => {
+      const v = raw ? JSON.parse(raw) : null;
+      if (v) { setPlans((v.plans ?? []).filter(valid)); setSound(v.sound !== false); setLast(v.lastPlan ?? null); }
+    }).catch(() => {}).finally(() => setReady(true));
+  }, []);
+  useEffect(() => {
+    if (!ready) return;
+    const data = JSON.stringify({ plans, sound, lastPlan });
+    writing.current = writing.current.then(() => AsyncStorage.setItem(KEY, data)).catch(() => {});
+  }, [ready, plans, sound, lastPlan]);
+
+  const setDraft = useCallback((d: Partial<Draft>) => setDraftState((s) => ({ ...s, ...d })), []);
+  const put = useCallback((p: Plan) => setPlans((a) => (a.some((x) => x.id === p.id) ? a.map((x) => (x.id === p.id ? p : x)) : [p, ...a])), []);
+  const remove = useCallback((id: string) => { setPlans((a) => a.filter((p) => p.id !== id)); syncReminders(id, '', []); }, []);
+  const restore = useCallback((p: Plan, at: number) => { setPlans((a) => [...a.slice(0, at), p, ...a.slice(at)]); syncReminders(p.id, p.title, p.reminders, p.remindDays); }, []);
+  const value = useMemo(() => ({ ready, plans, draft, lastPlan, sound, setDraft, put, remove, restore, setLast, setSound }), [ready, plans, draft, lastPlan, sound, setDraft, put, remove, restore]);
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
