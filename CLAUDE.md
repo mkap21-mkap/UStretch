@@ -1,4 +1,4 @@
-# YouStretch
+# UStretch
 
 Stretching-only iPhone app (Expo SDK 58, expo-router, TypeScript). The person types an issue and gets a daily routine, then a guided timer. Everything runs on the phone; there is no server.
 
@@ -49,6 +49,6 @@ Stretching-only iPhone app (Expo SDK 58, expo-router, TypeScript). The person ty
 
 - Run on a real iPhone: Lock Screen timer and its buttons, a full locked session, reminders, time picker, swipes, chimes in silent mode, vibration
 - Ideas from design C, not started: sideways timer, Home Screen widgets
-- Replace the placeholder bundle ID `com.youstretch.app`
+- Replace the placeholder bundle ID `com.ustretch.app`
 - Have a physical therapist review `src/data.ts`
 - App Store listing, screenshots and privacy details

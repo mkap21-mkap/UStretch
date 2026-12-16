@@ -25,7 +25,7 @@ export default function Home() {
       <View style={s.behind} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
         <View style={{ paddingTop: top + 2, paddingHorizontal: 20, backgroundColor: C.red }}>
-          <View style={s.bar}><Txt style={{ fontFamily: F.x, fontSize: 18 }}>YouStretch</Txt><Btn label="Browse" onPress={() => router.push('/browse')} /></View>
+          <View style={s.bar}><Txt style={{ fontFamily: F.x, fontSize: 18 }}>UStretch</Txt><Btn label="Browse" onPress={() => router.push('/browse')} /></View>
           <Txt kind="h1" style={[s.title, small && { fontSize: 46, lineHeight: 45 }]}>What’s tight today?</Txt>
           <View style={[s.sun, small && { height: 120 }]}><Figure id="sidebend" bg={C.sun} /></View>
         </View>

@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "YouStretch",
-    "slug": "youstretch",
-    "scheme": "youstretch",
+    "name": "UStretch",
+    "slug": "ustretch",
+    "scheme": "ustretch",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -12,7 +12,7 @@
       "web"
     ],
     "ios": {
-      "bundleIdentifier": "com.youstretch.app",
+      "bundleIdentifier": "com.ustretch.app",
       "supportsTablet": false,
       "config": {
         "usesNonExemptEncryption": false

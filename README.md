@@ -1,4 +1,4 @@
-# YouStretch
+# UStretch
 
 A stretching-only iPhone app. Type what feels tight and it builds a daily routine, then times each hold.
 Built with Expo. Everything runs on the phone: no account, no server, no tracking.

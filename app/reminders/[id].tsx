@@ -33,7 +33,7 @@ function Editor({ plan }: { plan: Plan }) {
   const save = async () => {
     if (await allowReminders()) return store([...new Set(times)].sort());
     if (Platform.OS === 'web') return store([...new Set(times)].sort());
-    Alert.alert('Notifications are off', 'Turn them on for YouStretch in Settings, then save again.', [{ text: 'Not now', style: 'cancel' }, { text: 'Open Settings', onPress: () => { Linking.openSettings().catch(() => {}); } }]);
+    Alert.alert('Notifications are off', 'Turn them on for UStretch in Settings, then save again.', [{ text: 'Not now', style: 'cancel' }, { text: 'Open Settings', onPress: () => { Linking.openSettings().catch(() => {}); } }]);
   };
   const change = (d?: Date) => { if (d) setTimes((a) => a.map((x, i) => (i === at ? asTime(d) : x))); };
 

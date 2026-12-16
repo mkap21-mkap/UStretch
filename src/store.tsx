@@ -4,7 +4,7 @@ import { LIB } from './data';
 import type { Plan } from './plan';
 import { syncReminders } from './reminders';
 
-const KEY = 'youstretch.v1';
+const KEY = 'ustretch.v1';
 type Draft = { text: string; mins: number; limits: string[]; editing: string | null };
 type Store = {
   ready: boolean; plans: Plan[]; draft: Draft; lastPlan: string | null; sound: boolean;

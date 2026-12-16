@@ -27,7 +27,7 @@ const SessionActivity = (p: SessionProps, env: LiveActivityEnvironment) => {
   const words = (
     <VStack alignment="leading" spacing={2}>
       <Text modifiers={[font({ size: 20, weight: 'bold', design: 'rounded' }), foregroundStyle('#ffffff'), lineLimit(1), minimumScaleFactor(0.7)]}>{p.name}</Text>
-      <Text modifiers={[font({ size: 15, weight: 'medium', design: 'rounded' }), foregroundStyle(soft), lineLimit(1), minimumScaleFactor(0.8)]}>{stopped ? 'Open YouStretch to carry on' : p.detail}</Text>
+      <Text modifiers={[font({ size: 15, weight: 'medium', design: 'rounded' }), foregroundStyle(soft), lineLimit(1), minimumScaleFactor(0.8)]}>{stopped ? 'Open UStretch to carry on' : p.detail}</Text>
     </VStack>
   );
   const button = (target: string, label: string, bg: string, fg: string) => (
