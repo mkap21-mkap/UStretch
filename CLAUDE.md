@@ -8,6 +8,8 @@ Stretching-only iPhone app (Expo SDK 58, expo-router, TypeScript). The person ty
 - `npm test`: library, dose, limit and safety checks. Run after any change to `src/data.ts` or `src/plan.ts`
 - `npm run check`: types
 - `npx expo export --platform ios`: checks that the iPhone bundle builds, works without a Mac
+- `npm run build:web`: the web version Vercel serves (settings in `vercel.json`)
+- TestFlight: `eas build --platform ios --profile production --auto-submit` (steps in README)
 
 ## Layout
 
@@ -37,7 +39,7 @@ Stretching-only iPhone app (Expo SDK 58, expo-router, TypeScript). The person ty
 - Check new screens at 390 x 844 and 375 x 667
 
 - iOS freezes locked apps, so a soft tone plays under the chimes to keep a session running. With chimes off, locking pauses the session
-- If a server is added, the plan is Supabase and Vercel. Nothing needs one yet
+- The web version is hosted on Vercel from this repo (static export, no server). If a server is added, the plan is Supabase. Nothing needs one yet
 
 ## Safety rules to keep
 

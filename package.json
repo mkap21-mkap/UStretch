@@ -7,7 +7,8 @@
     "start": "expo start",
     "ios": "expo run:ios",
     "test": "node --test test/plan.test.ts",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "build:web": "expo export --platform web --output-dir dist"
   },
   "dependencies": {
     "@expo-google-fonts/gabarito": "^0.4.2",
