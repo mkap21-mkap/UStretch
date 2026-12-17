@@ -8,7 +8,7 @@ import { LIB } from '../../src/data';
 import { Figure } from '../../src/Figure';
 import { HowTo } from '../../src/HowTo';
 import { onLockScreenButton, openLockScreen, type LockScreen, type Now } from '../../src/lockScreen';
-import { MUSIC_VOLUME, trackOf } from '../../src/music';
+import { moodFor, trackOf, volumeFor } from '../../src/music';
 import { completed, isMoving, isWarmUp, REP, steps as stepsOf } from '../../src/plan';
 import { advance, begin, type Phase } from '../../src/session';
 import { usePlan, useStore } from '../../src/store';
@@ -26,7 +26,7 @@ export default function Play() {
 function Player({ id }: { id: string }) {
   useKeepAwake();
   const plan = usePlan(id)!;
-  const { put, sound, music, setMusic, track } = useStore();
+  const { put, sound, music, setMusic, track, pump } = useStore();
   const { top, bottom } = useSafeAreaInsets();
   const small = useWindowDimensions().height < 740;
   const [steps] = useState(() => stepsOf(plan)); // fixed for the whole session
@@ -39,7 +39,7 @@ function Player({ id }: { id: string }) {
   const go = useAudioPlayer(require('../../assets/go.wav')), rest = useAudioPlayer(require('../../assets/rest.wav')), calm = useAudioPlayer(require('../../assets/calm.wav'));
   const lock = useRef<LockScreen | null>(null);
 
-  const tune = useAudioPlayer(trackOf(track).file);
+  const mood = moodFor(plan), tune = useAudioPlayer(trackOf(mood === 'pump' ? pump : track, mood).file);
   // iOS freezes an app once the phone locks, unless it is playing sound. Music keeps the session going;
   // with music off, a soft tone under the chimes does. With both off, locking pauses instead.
   const awake = sound || music;
@@ -47,7 +47,7 @@ function Player({ id }: { id: string }) {
     setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'mixWithOthers', shouldPlayInBackground: awake })
       .then(() => { calm.loop = true; calm.volume = 0.12; if (sound && !music) calm.play(); else calm.pause(); }).catch(() => {});
   }, [sound, music, awake, calm]);
-  useEffect(() => { tune.loop = true; tune.volume = MUSIC_VOLUME; if (music && !paused) tune.play(); else tune.pause(); }, [music, paused, tune]);
+  useEffect(() => { tune.loop = true; tune.volume = volumeFor(mood); if (music && !paused) tune.play(); else tune.pause(); }, [music, paused, tune, mood]);
   const chime = (p: AudioPlayer) => { buzz(); if (sound) { p.seekTo(0).catch(() => {}); p.play(); } };
 
   const finish = () => { if (finished.current) return; finished.current = true; chime(rest); lock.current?.finish(plan.title); put(completed(plan)); router.replace(`/done/${id}`); };

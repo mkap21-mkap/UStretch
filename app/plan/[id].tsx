@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { LIB } from '../../src/data';
 import { Figure } from '../../src/Figure';
 import { useAudioPlayer } from 'expo-audio';
-import { MUSIC_VOLUME, nextTrack, trackOf } from '../../src/music';
+import { moodFor, nextTrack, trackOf, volumeFor } from '../../src/music';
 import { doneToday, doseText, howOften, minutes, perDay, session, splitIssue, type Plan } from '../../src/plan';
 import { clock } from '../../src/reminderTimes';
 import { usePlanScreen, useStore } from '../../src/store';
@@ -14,15 +14,16 @@ import { Btn, Chevron, MINS, Note, Seg, Txt, useToast, Week } from '../../src/ui
 export default function PlanSheet() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { plan, lost } = usePlanScreen(id);
-  const { plans, put, remove, restore, setDraft, sound, setSound, music, setMusic, track, setTrack } = useStore();
+  const { plans, put, remove, restore, setDraft, sound, setSound, music, setMusic, track, setTrack, pump, setPump } = useStore();
   // a short listen each time the track changes here
-  const preview = useAudioPlayer(trackOf(track).file), heard = useRef(false);
+  const mood = moodFor(plan ?? {}), key = mood === 'pump' ? pump : track, choose = mood === 'pump' ? setPump : setTrack;
+  const tune = trackOf(key, mood), preview = useAudioPlayer(tune.file), heard = useRef(false);
   useEffect(() => {
     if (!heard.current) return;
-    preview.volume = MUSIC_VOLUME; preview.seekTo(0).catch(() => {}); preview.play();
+    preview.volume = volumeFor(mood); preview.seekTo(0).catch(() => {}); preview.play();
     const t = setTimeout(() => preview.pause(), 8000);
     return () => { clearTimeout(t); preview.pause(); };
-  }, [track, preview]);
+  }, [key, preview]);
   const [before, setBefore] = useState<Plan | null>(null); // for undoing a removed stretch
   const toast = useToast();
   if (!plan) return lost ? <Redirect href="/" /> : null;
@@ -45,7 +46,7 @@ export default function PlanSheet() {
         <Pressable accessibilityRole="button" onPress={() => router.push(`/reminders/${plan.id}`)} style={s.line}>
           <Txt kind="h3" style={{ flex: 1 }}>Reminders</Txt><Txt kind="mut">{plan.reminders.length ? plan.reminders.map(clock).join(', ') : 'Off'}</Txt><View style={{ transform: [{ rotate: '-90deg' }] }}><Chevron open={false} /></View>
         </Pressable>
-        <View style={s.line}><Txt kind="h3" style={{ flex: 1 }}>Music</Txt>{music && <Btn label={trackOf(track).name} a11y={`Track ${trackOf(track).name}, tap for the next one`} onPress={() => { setTrack(nextTrack(track)); heard.current = true; }} />}<Btn label={music ? 'On' : 'Off'} a11y={`Music ${music ? 'on' : 'off'}`} onPress={() => setMusic(!music)} /></View>
+        <View style={s.line}><Txt kind="h3" style={{ flex: 1 }}>Music</Txt>{music && <Btn label={tune.name} a11y={`Track ${tune.name}, tap for the next one`} onPress={() => { choose(nextTrack(key, mood)); heard.current = true; }} />}<Btn label={music ? 'On' : 'Off'} a11y={`Music ${music ? 'on' : 'off'}`} onPress={() => setMusic(!music)} /></View>
         <View style={s.line}><Txt kind="h3" style={{ flex: 1 }}>Chimes</Txt><Btn label={sound ? 'On' : 'Off'} a11y={`Chimes ${sound ? 'on' : 'off'}`} onPress={() => setSound(!sound)} /></View>
       </View>
       <View>
