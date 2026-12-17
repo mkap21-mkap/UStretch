@@ -1,5 +1,5 @@
 // Which notifications a routine needs. No phone code in here, so it can be tested alone.
-export const MAX_TIMES = 4;
+export const MAX_TIMES = 6;
 export const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 export const DEFAULT_TIMES: Record<number, string[]> = { 1: ['18:00'], 2: ['10:00', '16:00'], 3: ['08:00', '13:00', '19:00'] };
 

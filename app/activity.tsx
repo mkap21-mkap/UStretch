@@ -16,7 +16,7 @@ export default function Activity() {
   const q = useLocalSearchParams<{ when?: string; act?: string; edit?: string }>();
   const { plans, put, setLast } = useStore();
   const old = plans.find((p) => p.id === q.edit);
-  const [when, setWhen] = useState<'pre' | 'post'>(old?.when ?? (q.when === 'post' ? 'post' : 'pre'));
+  const [when, setWhen] = useState<'pre' | 'post'>(old?.when === 'post' || (!old && q.when === 'post') ? 'post' : 'pre');
   const [act, setAct] = useState<string | null>(old?.activity ?? q.act ?? null);
   const [mins, setMins] = useState(old?.mins ?? 10);
   const [limits, setLimits] = useState<string[]>(old?.limits ?? []);

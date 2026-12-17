@@ -18,14 +18,14 @@ Stretching-only iPhone app (Expo SDK 58, expo-router, TypeScript). The person ty
 - `src/figures.ts`: drawings as simple shapes. `BUST` holds the head-and-shoulders poses; the rest come from each stretch's `pose` string
 - `src/spots.ts`: the six body parts on the home screen and the issues each opens
 - `src/HowTo.tsx`: one step at a time, used from the routine and during a session
-- `src/reminders.ts`, `src/reminderTimes.ts`: notifications at the times and days the person picks, scheduled on the phone
+- `src/reminders.ts`, `src/reminderTimes.ts` (up to 6 times a day): notifications at the times and days the person picks, scheduled on the phone
 - `src/session.ts`: the session clock. Pure, tested
 - `src/SessionActivity.tsx`: Lock Screen and Dynamic Island view. iOS runs it on its own, so it can only use `@expo/ui` pieces, its props and things declared inside the function
 - `src/lockScreen.ios.ts`: starts, updates and ends it, and handles its Pause and Skip buttons (iOS 17 and later). `lockScreen.ts` is the do-nothing version for web
 - `assets/lock/`, `src/pictures.ts`: a small picture of each stretch for the Lock Screen. `node scripts/make-pictures.mjs` draws any missing ones and rewrites `pictures.ts` (`--all` redraws every one; `--sheet out.png id id…` makes a contact sheet to check drawings). Needs Chrome and `npm i --no-save puppeteer-core`
 - `src/music.ts`, `assets/music/`: session music, all original and synthesised (nothing to license or credit). Calm loops Drift, Tide, Glow from `scripts/make-music.py`; upbeat warm-up loops Pulse (124 bpm) and Drive (128 bpm) from `scripts/make-workout-music.py`. Rerun them (numpy and ffmpeg) to change the sound
 - `src/home.tsx`: the home screen's text field (a real input that opens `new` with the words filled in) and small icons
-- `app/`: `index` ("Today first": today's routine as the big card, body areas, text field pinned at the bottom), `activity` (warm-up before or cool-down after a workout, practice or game), `new` (where it's tight, what your day looks like, own words, minutes, limits), `routine/[id]` (swipeable cards), `howto/[id]`, `plan/[id]` (minutes, reminders, remove, delete), `reminders/[id]`, `play/[id]` (timer), `done/[id]`, `browse`
+- `app/`: `index` ("Today first": today's routine as the big card, body areas, text field pinned at the bottom), `desk` (desk-break setup: breaks a day, workday hours, days, length), `activity` (warm-up before or cool-down after a workout, practice or game), `new` (where it's tight, what your day looks like, own words, minutes, limits), `routine/[id]` (swipeable cards), `howto/[id]`, `plan/[id]` (minutes, reminders, remove, delete), `reminders/[id]`, `play/[id]` (timer), `done/[id]`, `browse`
 - `web/`: the earlier single-page web prototype, with its own copy of the library. `python3 build.py` there builds it. Changes do not sync by themselves
 
 ## Decisions so far
@@ -42,6 +42,8 @@ Stretching-only iPhone app (Expo SDK 58, expo-router, TypeScript). The person ty
 - Words typed on the home screen pre-pick the builder (`readWords` in `src/spots.ts`): areas, daily habits and limits, with a note saying what was picked. The typed words are still checked for warning signs (`said` in the draft, passed to `makePlan`)
 
 - Warm-ups and cool-downs (Dec 2026): before = moving warm-up only (pulse-raiser first, sport-specific last, order kept, one round, no still holds); after = still holds while warm, 2 rounds. These plans have `when` and `activity`, are not daily, and sit in their own home card. Typing "warm up before soccer" on home opens one directly
+- Desk breaks (Dec 2026): one plan with `when: 'desk'`; 3 to 6 short breaks spread evenly over the workday (`deskTimes`), each rotating through `DESK_BREAKS` areas (`deskBreak`), seated or standing only, reminders on workdays. Home shows it as a "For your day" tile next to "Workouts and games"
+- Only the latest routine of each kind is kept (daily, desk, warm-up, cool-down): a new one replaces the old and its reminders (`slot` in `src/store.tsx`). Saving more can come later with profiles
 - During a session, tap anywhere on the dark panel to pause and swipe to skip or go back. Back and Skip buttons stay for anyone who can't swipe
 - Check new screens at 390 x 844 and 375 x 667
 

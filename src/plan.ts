@@ -1,5 +1,5 @@
 // Turns what someone typed into a routine, then into a timed session. No UI in here, so it can be tested alone.
-import { ACTIVITIES, DOSE, ISSUES, LIB, LIMITS, POSITIONS, STOP, STRETCHES, T, WARN } from './data.ts';
+import { ACTIVITIES, DESK_BREAKS, DOSE, ISSUES, LIB, LIMITS, POSITIONS, STOP, STRETCHES, T, WARN } from './data.ts';
 import type { Dose, Issue, Limit } from './data.ts';
 
 export type Feel = 'Looser' | 'Same' | 'Worse';
@@ -9,7 +9,8 @@ export type Plan = {
   days: string[]; today: { date: string; count: number } | null;
   level: -1 | 0 | 1; feel: { date: string; value: Feel } | null;
   reminders: string[]; // "HH:MM", empty when off
-  when?: 'pre' | 'post'; // a warm-up or cool-down for an activity, rather than a daily routine
+  when?: 'pre' | 'post' | 'desk'; // a warm-up or cool-down for an activity, or short desk breaks, rather than a daily routine
+  hours?: [number, number]; // desk breaks: start and end of the workday, in hours
   activity?: string; // ACTIVITIES key
   remindDays?: number[]; // 0 is Sunday; missing means every day
 };
@@ -102,6 +103,7 @@ export const seconds = (a: Item[]) => a.reduce((s, x) => s + cost(x), 0);
 
 /** The first three stretches get the full rounds, the next three one fewer, the rest are support. */
 export function session(p: Plan): Item[] {
+  if (p.when === 'desk') return deskSession(p);
   const [R, H, N] = p.dose, time = p.mins * 60;
   const want = (i: number) => Math.max(1, Math.min(4, Math.max(1, R - (i < 3 ? 0 : i < 6 ? 1 : 2)) + (p.level > 0 && i < 3 ? 1 : 0)));
   const a: Item[] = p.pool.map((id, i) => isMoving(id)
@@ -143,7 +145,52 @@ export function walkthrough(id: string, x?: { hold: number; rounds: number }): s
 }
 export const perDay = (n: number) => ['', 'Once', 'Twice', 'Three times'][n] + ' a day';
 /** "Twice a day", or when a warm-up or cool-down is meant to be done. */
-export const howOften = (p: Plan) => (p.when === 'pre' ? 'Right before you start' : p.when === 'post' ? 'Right after you finish' : perDay(p.dose[3]));
+export const howOften = (p: Plan) => (p.when === 'pre' ? 'Right before you start' : p.when === 'post' ? 'Right after you finish' : p.when === 'desk' ? `${p.dose[3]} short breaks a workday` : perDay(p.dose[3]));
+
+/** Which desk break is next: rotates through the areas, starting somewhere new each day. */
+export function deskBreak(p: Plan, at = new Date()) {
+  const day = Math.floor(at.getTime() / 864e5 - at.getTimezoneOffset() / 1440);
+  for (let k = 0; k < DESK_BREAKS.length; k++) {
+    const b = DESK_BREAKS[(day + doneToday(p) + k) % DESK_BREAKS.length], ids = b.ids.filter((id) => p.pool.includes(id));
+    if (ids.length >= 2) return { name: b.name, ids };
+  }
+  return { name: 'Desk break', ids: p.pool.slice(0, 4) };
+}
+function deskSession(p: Plan): Item[] {
+  const [, H, N] = p.dose, time = p.mins * 60, first = deskBreak(p);
+  const item = (id: string, i: number): Item => ({ id, key: i < 2, rounds: 1, hold: isMoving(id) ? N * REP : Math.min(p.cap, H) });
+  const a = first.ids.map(item);
+  // a longer break borrows from the next area
+  if (seconds(a) < time * 0.7) for (const id of p.pool) { if (seconds(a) >= time * 0.9) break; if (!a.some((x) => x.id === id) && !first.ids.includes(id)) a.push(item(id, a.length)); }
+  while (a.length > 2 && seconds(a) > time * 1.1) a.pop();
+  if (p.level < 0) for (const x of a) x.hold = Math.max(10, x.hold - (isMoving(x.id) ? 2 * REP : 10));
+  return a;
+}
+/** Evenly spread break times across the workday, on the quarter hour. */
+export function deskTimes(count: number, start: number, end: number): string[] {
+  return Array.from({ length: count }, (_, i) => {
+    const m = Math.round(((start + ((end - start) * (i + 1)) / (count + 1)) * 60) / 15) * 15;
+    return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  });
+}
+/** Short, rotating stretch breaks through a workday, with reminders. */
+export function makeDeskPlan(count: number, hours: [number, number], mins: number, days: number[], chosen: string[], old?: Plan): Result {
+  const limits = limitsFor('', chosen), ok = allowed(limits);
+  const pool = DESK_BREAKS.flatMap((b) => b.ids).filter(ok);
+  if (pool.length < 6) return { ok: false, message: 'Those limits rule out most desk stretches. Ask a physical therapist for moves that fit you, or change the limits.' };
+  const notes = limits.map((l) => l[4]).filter(Boolean) as string[];
+  const d = DOSE.deskbreak;
+  return {
+    ok: true,
+    plan: {
+      id: old?.id ?? Date.now().toString(36), title: 'Desk breaks', issue: 'Desk and computer work',
+      why: 'A few minutes at a time through your workday. Each break works a different area, so the whole body gets a turn.',
+      note: notes.join(' '), limits: chosen, cap: Math.min(60, ...limits.map((l) => l[3].cap ?? 60)), mins,
+      dose: [d[0], d[1], d[2], count, d[4]], pool, days: old?.days ?? [], today: old?.today ?? null, level: old?.level ?? 0, feel: null,
+      reminders: deskTimes(count, hours[0], hours[1]), remindDays: days, when: 'desk', hours,
+    },
+  };
+}
 
 /** A warm-up (pre) or cool-down (post) for a workout, practice or game. */
 export function makeActivityPlan(key: string, when: 'pre' | 'post', mins: number, chosen: string[], old?: Plan): Result {

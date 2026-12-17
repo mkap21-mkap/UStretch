@@ -20,7 +20,7 @@ export default function Done() {
     <View style={{ flex: 1, backgroundColor: C.paper }}>
       <ScrollView contentContainerStyle={[s.in, { paddingTop: top + 20 }]}>
         <View style={s.disc}><Figure id="overreach" bg={C.sun} /></View>
-        <Txt kind="h1" style={{ textAlign: 'center' }}>{done < daily ? `Session ${done} of ${daily} done` : n > 1 ? `${n} days in a row` : 'Done for today'}</Txt>
+        <Txt kind="h1" style={{ textAlign: 'center' }}>{done < daily ? `${plan.when === 'desk' ? 'Break' : 'Session'} ${done} of ${daily} done` : n > 1 ? `${n} days in a row` : 'Done for today'}</Txt>
         <View style={{ marginVertical: 26 }}><Week plan={plan} /></View>
         <Txt kind="h2" style={{ textAlign: 'center', marginBottom: 12 }}>How does it feel now?</Txt>
         <Seg label="How does it feel now" options={FEELS} value={feel} onChange={(v) => put(checkIn(plan, v))} />

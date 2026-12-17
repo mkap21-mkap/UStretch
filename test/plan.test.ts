@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ACTIVITIES, DOSE, ISSUES, LIB, LIMITS, SOURCES, STOP, STRETCHES, T } from '../src/data.ts';
+import { ACTIVITIES, DESK_BREAKS, DOSE, ISSUES, LIB, LIMITS, SOURCES, STOP, STRETCHES, T } from '../src/data.ts';
 import { figure } from '../src/figures.ts';
-import { allowed, checkIn, completed, findActivity, isMoving, joinIssue, makeActivityPlan, readWhen, limitsFor, makePlan, minutes, session, splitIssue, steps, swapFor, type Plan } from '../src/plan.ts';
+import { allowed, checkIn, completed, dayKey, deskBreak, deskTimes, findActivity, makeDeskPlan, isMoving, joinIssue, makeActivityPlan, readWhen, limitsFor, makePlan, minutes, session, splitIssue, steps, swapFor, type Plan } from '../src/plan.ts';
 import { BODY_GROUPS, COMMON, DAY, readWords, SPOTS } from '../src/spots.ts';
 import { clock, MAX_TIMES, nextTime, planReminders } from '../src/reminderTimes.ts';
 import { advance, begin, SLEPT } from '../src/session.ts';
@@ -107,4 +107,18 @@ test('warm-ups move, cool-downs hold, for every activity and limit', () => {
   assert.equal(readWhen('cool down after my run'), 'post');
   assert.equal(findActivity('soccer practice')?.key, 'court');
   assert.equal(readWhen('tight hamstrings'), null);
+});
+test('desk breaks rotate, stay off the floor, fit the time and respect limits', () => {
+  for (const b of DESK_BREAKS) for (const id of b.ids) { assert.ok(LIB[id], id); assert.ok(['sit', 'stand'].includes(LIB[id].pos), `${id} is on the floor`); }
+  assert.deepEqual(deskTimes(4, 9, 17), ['10:30', '12:15', '13:45', '15:30']);
+  const r = makeDeskPlan(5, [9, 17], 3, [1, 2, 3, 4, 5], []); assert.ok(r.ok); const p = r.plan;
+  assert.equal(p.reminders.length, 5); assert.equal(planReminders(p.id, p.reminders, p.remindDays).length, 25);
+  const seen = new Set<string>();
+  for (let n = 0; n < 6; n++) {
+    const q = { ...p, today: { date: dayKey(), count: n } }, s = session(q);
+    seen.add(deskBreak(q).name); assert.ok(s.length >= 2 && minutes(q) <= 4, `break ${n}: ${minutes(q)} min`);
+  }
+  assert.equal(seen.size, 6);
+  for (const m of [2, 5]) assert.ok(minutes({ ...p, mins: m }) <= m * 1.2, `${m} min`);
+  for (const l of LIMITS) { const x = makeDeskPlan(4, [9, 17], 3, [1, 2, 3, 4, 5], [l[0]]); if (x.ok) assert.ok(x.plan.pool.every(allowed(limitsFor('', [l[0]]))), l[0]); }
 });

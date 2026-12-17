@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Figure } from '../src/Figure';
-import { minutes, session } from '../src/plan';
+import { deskBreak, doneToday, minutes, session } from '../src/plan';
 import { SPOTS } from '../src/spots';
 import { useStore } from '../src/store';
 import { C, F } from '../src/theme';
@@ -17,7 +17,7 @@ export default function Home() {
   const { top, bottom } = useSafeAreaInsets();
   const { start, open } = useStart();
   const small = useWindowDimensions().height < 740;
-  const daily = plans.filter((p) => !p.when), acts = plans.filter((p) => p.when);
+  const daily = plans.filter((p) => !p.when), acts = plans.filter((p) => p.when === 'pre' || p.when === 'post'), desk = plans.find((p) => p.when === 'desk');
   const [first, ...rest] = [...daily].sort((a, b) => Number(left(b) > 0) - Number(left(a) > 0));
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -36,17 +36,26 @@ export default function Home() {
         {rest.map((p) => (
           <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={`Open ${p.title}`} onPress={() => open(p)} style={s.row}><View style={{ flex: 1 }}><Txt kind="strong">{p.title}</Txt><Txt kind="mut">{left(p) ? `${minutes(p)} min, ${left(p)} of ${p.dose[3]} left today` : 'Done for today'}</Txt></View><Txt kind="strong" style={{ color: C.red }}>{left(p) ? 'Start' : 'Open'}</Txt></Pressable>
         ))}
-        <View style={s.sport}>
-          <Txt kind="h3" style={{ fontSize: 20 }}>Working out or playing?</Txt>
-          <Txt kind="mut">A warm-up for before, or a cool-down for after a workout, practice or game.</Txt>
-          <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
-            <Pressable accessibilityRole="button" onPress={() => router.push('/activity?when=pre')} style={({ pressed }) => [s.half, { backgroundColor: C.red }, pressed && { opacity: 0.8 }]}><Txt kind="strong" style={{ color: C.white, fontSize: 17 }}>Warm up</Txt><Txt style={{ color: '#ffffffcc', fontSize: 14 }}>Before</Txt></Pressable>
-            <Pressable accessibilityRole="button" onPress={() => router.push('/activity?when=post')} style={({ pressed }) => [s.half, { backgroundColor: C.ink }, pressed && { opacity: 0.8 }]}><Txt kind="strong" style={{ color: C.white, fontSize: 17 }}>Cool down</Txt><Txt style={{ color: '#ffffffcc', fontSize: 14 }}>After</Txt></Pressable>
-          </View>
-          {acts.map((p) => (
-            <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={`Open ${p.title}`} onPress={() => open(p)} style={[s.row, { borderBottomWidth: 0, borderTopWidth: 1, borderTopColor: '#1d110c14' }]}><View style={{ flex: 1 }}><Txt kind="strong">{p.title}</Txt><Txt kind="mut">{minutes(p)} min · {p.when === 'pre' ? 'warm-up' : 'cool-down'}</Txt></View><Txt kind="strong" style={{ color: C.red }}>Start</Txt></Pressable>
-          ))}
+        <Txt kind="h3" style={{ marginTop: 26, marginBottom: 12, fontSize: 20 }}>For your day</Txt>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={desk ? 'Start a desk break' : 'Set up desk breaks'} onPress={() => (desk ? open(desk) : router.push('/desk'))} style={({ pressed }) => [s.tile, pressed && { opacity: 0.8 }]}>
+            <View style={s.tilePic}><Figure id="desklean" bg={C.note} /></View>
+            <View style={{ padding: 12 }}>
+              <Txt kind="strong" style={{ fontSize: 17 }}>Desk breaks</Txt>
+              <Txt kind="mut" style={{ fontSize: 14 }}>{desk ? (left(desk) ? `${doneToday(desk)} of ${desk.dose[3]} today · next: ${deskBreak(desk).name.toLowerCase()}` : 'All done today') : 'Short stretches through your workday'}</Txt>
+            </View>
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Warm up or cool down for a workout or game" onPress={() => router.push('/activity?when=pre')} style={({ pressed }) => [s.tile, pressed && { opacity: 0.8 }]}>
+            <View style={s.tilePic}><Figure id="legswingfront" bg={C.note} /></View>
+            <View style={{ padding: 12 }}>
+              <Txt kind="strong" style={{ fontSize: 17 }}>Workouts and games</Txt>
+              <Txt kind="mut" style={{ fontSize: 14 }}>Warm up before, cool down after</Txt>
+            </View>
+          </Pressable>
         </View>
+        {acts.map((p) => (
+          <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={`Open ${p.title}`} onPress={() => open(p)} style={s.row}><View style={{ flex: 1 }}><Txt kind="strong">{p.title}</Txt><Txt kind="mut">{minutes(p)} min · {p.when === 'pre' ? 'warm-up' : 'cool-down'}</Txt></View><Txt kind="strong" style={{ color: C.red }}>Start</Txt></Pressable>
+        ))}
         <Txt kind="h3" style={{ marginTop: 26, marginBottom: 12, fontSize: 20 }}>{first ? 'Something else tight?' : 'Where does it feel tight?'}</Txt>
         <View style={s.grid}>
           {SPOTS.map((x) => (
@@ -71,6 +80,8 @@ const s = StyleSheet.create({
   heroFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },
   go: { width: 46, height: 46, borderRadius: 23, backgroundColor: C.sun, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 60, borderBottomWidth: 1, borderBottomColor: '#1d110c14' },
+  tile: { flex: 1, borderRadius: 20, backgroundColor: C.white, borderWidth: 1, borderColor: '#1d110c14', overflow: 'hidden' },
+  tilePic: { height: 84, backgroundColor: C.note, paddingTop: 6 },
   sport: { marginTop: 22, padding: 16, borderRadius: 22, backgroundColor: C.white, borderWidth: 1, borderColor: '#1d110c14', gap: 2 },
   half: { flex: 1, minHeight: 64, borderRadius: 16, paddingHorizontal: 16, justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },

@@ -252,9 +252,20 @@ preg:[2,20,8,1,'Stay well inside your range. Joints are looser now.'],
 gentle:[2,20,8,1,'Use a sturdy chair without wheels.'],
 arth:[2,15,10,2,'Warm the joint first. If it hurts more two hours later, do less next time.'],
 warm:[1,30,8,1,'Start small and build each move up. Keep moving: long still holds right before you play can briefly sap power.'],
+deskbreak:[1,25,6,5,'Little and often beats one long session. Use each break to stand up and refill your water too.'],
 cool:[2,30,8,1,'Do this while you are still warm. Ease into each hold and breathe out slowly.']};
 
 /** Workouts and sports with a moving warm-up for before and a still cool-down for after. Order matters: easy pulse-raisers first, sport-specific moves last. */
+/** Desk breaks rotate through these, so each break in the day works a different area. All seated or standing, nothing on the floor. */
+export const DESK_BREAKS: { name: string; ids: string[] }[] = [
+  { name: 'Neck and shoulders', ids: ['shoulderrolls', 'eartoshoulder', 'nosetoarmpit', 'chinnod'] },
+  { name: 'Upper back and chest', ids: ['chairchest', 'chairback', 'desklean', 'bladesqueeze'] },
+  { name: 'Wrists and hands', ids: ['wristcircle', 'wristflex', 'wristext', 'tendonglide'] },
+  { name: 'Hips and legs', ids: ['chairlunge', 'seatedfour', 'chairham', 'chaircalf'] },
+  { name: 'Twist and reach', ids: ['seatcat', 'chairtwist', 'seatside', 'overreach'] },
+  { name: 'Stand up and move', ids: ['marchinplace', 'standext', 'hipcircles', 'armswings'] },
+];
+
 export type Activity = { key: string; group: 'Workouts' | 'Sports'; name: string; short: string; match: RegExp; pre: string[]; post: string[] };
 export const ACTIVITIES: Activity[] = [
   { key: 'gym', short: 'your workout', group: 'Workouts', name: 'Full-body workout', match: /gym|workout|weights?\b|lift(ing)?\b|crossfit|hiit|train(ing)?\b/i, pre: ['marchinplace', 'armcircles', 'armswings', 'hipcircles', 'torsotwist', 'legswingfront', 'legswingside', 'walkinglunge', 'bodysquat', 'inchworm'], post: ['doorway', 'lat', 'hipflexor', 'straphamstring', 'lyingfour', 'triceps', 'openbook', 'wallcalf', 'child'] },

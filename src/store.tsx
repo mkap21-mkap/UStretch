@@ -17,6 +17,9 @@ export const useStore = () => useContext(Ctx)!;
 export function usePlanScreen(id?: string) { const plan = usePlan(id); const had = useRef(!!plan); return { plan, lost: !plan && !had.current }; }
 export const usePlan = (id?: string) => useStore().plans.find((p) => p.id === id);
 
+/** One routine of each kind is kept for now: the daily one, desk breaks, a warm-up and a cool-down. Newest first. */
+export const slot = (p: Plan) => p.when ?? 'daily';
+const latest = (a: Plan[]) => a.filter((p, i) => a.findIndex((q) => slot(q) === slot(p)) === i);
 const valid = (p: any): p is Plan => !!p?.id && Array.isArray(p.pool) && p.pool.length > 0 && p.pool.every((i: string) => LIB[i]) && Array.isArray(p.dose) && Array.isArray(p.days);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -33,7 +36,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     AsyncStorage.getItem(KEY).then((raw) => {
       const v = raw ? JSON.parse(raw) : null;
-      if (v) { setPlans((v.plans ?? []).filter(valid)); setSound(v.sound !== false); setMusic(v.music !== false); if (typeof v.track === 'string') setTrack(v.track); if (typeof v.pump === 'string') setPump(v.pump); setLast(v.lastPlan ?? null); }
+      if (v) { const all: Plan[] = (v.plans ?? []).filter(valid), kept = latest(all);
+        for (const p of all) if (!kept.includes(p)) syncReminders(p.id, '', []);
+        setPlans(kept); setSound(v.sound !== false); setMusic(v.music !== false); if (typeof v.track === 'string') setTrack(v.track); if (typeof v.pump === 'string') setPump(v.pump); setLast(v.lastPlan ?? null); }
     }).catch(() => {}).finally(() => setReady(true));
   }, []);
   useEffect(() => {
@@ -43,7 +48,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [ready, plans, sound, music, track, pump, lastPlan]);
 
   const setDraft = useCallback((d: Partial<Draft>) => setDraftState((s) => ({ ...s, ...d })), []);
-  const put = useCallback((p: Plan) => setPlans((a) => (a.some((x) => x.id === p.id) ? a.map((x) => (x.id === p.id ? p : x)) : [p, ...a])), []);
+  // a new routine replaces the older one of the same kind, and its reminders
+  const put = useCallback((p: Plan) => setPlans((a) => {
+    if (a.some((x) => x.id === p.id)) return a.map((x) => (x.id === p.id ? p : x));
+    for (const x of a) if (slot(x) === slot(p)) syncReminders(x.id, '', []);
+    return [p, ...a.filter((x) => slot(x) !== slot(p))];
+  }), []);
   const remove = useCallback((id: string) => { setPlans((a) => a.filter((p) => p.id !== id)); syncReminders(id, '', []); }, []);
   const restore = useCallback((p: Plan, at: number) => { setPlans((a) => [...a.slice(0, at), p, ...a.slice(at)]); syncReminders(p.id, p.title, p.reminders, p.remindDays); }, []);
   const value = useMemo(() => ({ ready, plans, draft, lastPlan, sound, music, track, pump, setDraft, put, remove, restore, setLast, setSound, setMusic, setTrack, setPump }), [ready, plans, draft, lastPlan, sound, music, track, pump, setDraft, put, remove, restore]);

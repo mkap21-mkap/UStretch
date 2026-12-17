@@ -29,13 +29,13 @@ export default function PlanSheet() {
   if (!plan) return lost ? <Redirect href="/" /> : null;
   const [, , , daily, advice] = plan.dose, mins = minutes(plan);
 
-  const edit = () => { if (plan.when) return router.push(`/activity?edit=${plan.id}`); setDraft({ ...splitIssue(plan.issue), said: '', mins: plan.mins, limits: plan.limits, editing: plan.id }); router.push('/new'); };
+  const edit = () => { if (plan.when === 'desk') return router.push(`/desk?edit=${plan.id}`); if (plan.when) return router.push(`/activity?edit=${plan.id}`); setDraft({ ...splitIssue(plan.issue), said: '', mins: plan.mins, limits: plan.limits, editing: plan.id }); router.push('/new'); };
   const del = () => { const at = plans.indexOf(plan); router.dismissTo('/'); remove(plan.id); toast('Routine deleted', () => restore(plan, at)); };
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.paper }} contentContainerStyle={{ padding: 20, paddingTop: 10, paddingBottom: 40, gap: 18 }}>
       <View>
-        <View style={s.bar}><Btn label="Done" onPress={() => router.back()} /><Btn label={plan.when ? "Change activity" : "Edit issue"} onPress={edit} /></View>
+        <View style={s.bar}><Btn label="Done" onPress={() => router.back()} /><Btn label={plan.when === 'desk' ? 'Change setup' : plan.when ? 'Change activity' : 'Edit issue'} onPress={edit} /></View>
         <Txt kind="h1" style={{ fontSize: 38, lineHeight: 40 }}>{plan.title}</Txt>
         {!!plan.why && <Txt style={{ marginTop: 6 }}>{plan.why}</Txt>}
       </View>
