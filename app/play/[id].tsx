@@ -8,6 +8,7 @@ import { LIB } from '../../src/data';
 import { Figure } from '../../src/Figure';
 import { HowTo } from '../../src/HowTo';
 import { onLockScreenButton, openLockScreen, type LockScreen, type Now } from '../../src/lockScreen';
+import { MUSIC_VOLUME, trackOf } from '../../src/music';
 import { completed, isMoving, REP, steps as stepsOf } from '../../src/plan';
 import { advance, begin, type Phase } from '../../src/session';
 import { usePlan, useStore } from '../../src/store';
@@ -25,7 +26,7 @@ export default function Play() {
 function Player({ id }: { id: string }) {
   useKeepAwake();
   const plan = usePlan(id)!;
-  const { put, sound } = useStore();
+  const { put, sound, music, setMusic, track } = useStore();
   const { top, bottom } = useSafeAreaInsets();
   const small = useWindowDimensions().height < 740;
   const [steps] = useState(() => stepsOf(plan)); // fixed for the whole session
@@ -38,12 +39,15 @@ function Player({ id }: { id: string }) {
   const go = useAudioPlayer(require('../../assets/go.wav')), rest = useAudioPlayer(require('../../assets/rest.wav')), calm = useAudioPlayer(require('../../assets/calm.wav'));
   const lock = useRef<LockScreen | null>(null);
 
-  // iOS freezes an app once the phone locks, unless it is playing sound. A soft tone under the
-  // chimes keeps the session going. With chimes off there is no tone, and locking pauses instead.
+  const tune = useAudioPlayer(trackOf(track).file);
+  // iOS freezes an app once the phone locks, unless it is playing sound. Music keeps the session going;
+  // with music off, a soft tone under the chimes does. With both off, locking pauses instead.
+  const awake = sound || music;
   useEffect(() => {
-    setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'mixWithOthers', shouldPlayInBackground: sound })
-      .then(() => { calm.loop = true; calm.volume = 0.12; if (sound) calm.play(); else calm.pause(); }).catch(() => {});
-  }, [sound, calm]);
+    setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'mixWithOthers', shouldPlayInBackground: awake })
+      .then(() => { calm.loop = true; calm.volume = 0.12; if (sound && !music) calm.play(); else calm.pause(); }).catch(() => {});
+  }, [sound, music, awake, calm]);
+  useEffect(() => { tune.loop = true; tune.volume = MUSIC_VOLUME; if (music && !paused) tune.play(); else tune.pause(); }, [music, paused, tune]);
   const chime = (p: AudioPlayer) => { buzz(); if (sound) { p.seekTo(0).catch(() => {}); p.play(); } };
 
   const finish = () => { if (finished.current) return; finished.current = true; chime(rest); lock.current?.finish(plan.title); put(completed(plan)); router.replace(`/done/${id}`); };
@@ -64,19 +68,19 @@ function Player({ id }: { id: string }) {
     const t = setInterval(() => tick.current(), 100);
     return () => clearInterval(t);
   }, [paused]);
-  // locked: carry on if chimes are on, otherwise pause. A session left paused for a while lets the phone rest.
+  // locked: carry on if music or chimes are on, otherwise pause. A session left paused for a while lets the phone rest.
   useEffect(() => {
     let wait: ReturnType<typeof setTimeout> | undefined;
     const watch = (st?: string | null) => {
       clearTimeout(wait);
-      if (st === 'active') { if (sound && !calm.playing) calm.play(); return; }
-      if (!sound) setPaused(true);
+      if (st === 'active') { if (sound && !music && !calm.playing) calm.play(); return; }
+      if (!awake) setPaused(true);
       if (paused) wait = setTimeout(() => calm.pause(), AWAY);
     };
     if (AppState.currentState !== 'active') watch(AppState.currentState);
     const sub = AppState.addEventListener('change', watch);
     return () => { clearTimeout(wait); sub.remove(); };
-  }, [sound, paused, calm]);
+  }, [sound, music, awake, paused, calm]);
 
   const step = steps[phase.i], l = LIB[step.id], bg = POS_COLOR[l.pos];
   const cue = phase.prep
@@ -108,7 +112,7 @@ function Player({ id }: { id: string }) {
     <View style={{ flex: 1, backgroundColor: bg }} {...pan.panHandlers}>
       <View style={{ paddingTop: top + 8, paddingHorizontal: 20 }}>
         <Bars count={steps.length} at={phase.i} off={tint(bg, 0.16)} />
-        <View style={s.bar}><Btn label="End" onPress={() => router.back()} /><Btn label="How to" onPress={() => showSteps(true)} /></View>
+        <View style={s.bar}><Btn label="End" onPress={() => router.back()} /><Btn label={music ? 'Music on' : 'Music off'} a11y={`Music ${music ? 'on' : 'off'}`} onPress={() => setMusic(!music)} /><Btn label="How to" onPress={() => showSteps(true)} /></View>
         <Txt kind="h1" numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: small ? 34 : 42, lineHeight: small ? 36 : 44 }}>{l.name}</Txt>
         <Txt style={{ fontSize: 19, minHeight: 26 }}>{status.charAt(0).toUpperCase() + status.slice(1)}</Txt>
       </View>

@@ -7,9 +7,9 @@ import { syncReminders } from './reminders';
 const KEY = 'ustretch.v1';
 type Draft = { text: string; picked: string[]; mins: number; limits: string[]; editing: string | null };
 type Store = {
-  ready: boolean; plans: Plan[]; draft: Draft; lastPlan: string | null; sound: boolean;
+  ready: boolean; plans: Plan[]; draft: Draft; lastPlan: string | null; sound: boolean; music: boolean; track: string;
   setDraft: (d: Partial<Draft>) => void; put: (p: Plan) => void; remove: (id: string) => void; restore: (p: Plan, at: number) => void;
-  setLast: (id: string) => void; setSound: (on: boolean) => void;
+  setLast: (id: string) => void; setSound: (on: boolean) => void; setMusic: (on: boolean) => void; setTrack: (key: string) => void;
 };
 const Ctx = createContext<Store | null>(null);
 export const useStore = () => useContext(Ctx)!;
@@ -23,6 +23,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [plans, setPlans] = useState<Plan[]>([]);
   const [sound, setSound] = useState(true);
+  const [music, setMusic] = useState(true);
+  const [track, setTrack] = useState('drift');
   const [lastPlan, setLast] = useState<string | null>(null);
   const [draft, setDraftState] = useState<Draft>({ text: '', picked: [], mins: 10, limits: [], editing: null });
   const writing = useRef(Promise.resolve());
@@ -30,19 +32,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     AsyncStorage.getItem(KEY).then((raw) => {
       const v = raw ? JSON.parse(raw) : null;
-      if (v) { setPlans((v.plans ?? []).filter(valid)); setSound(v.sound !== false); setLast(v.lastPlan ?? null); }
+      if (v) { setPlans((v.plans ?? []).filter(valid)); setSound(v.sound !== false); setMusic(v.music !== false); if (typeof v.track === 'string') setTrack(v.track); setLast(v.lastPlan ?? null); }
     }).catch(() => {}).finally(() => setReady(true));
   }, []);
   useEffect(() => {
     if (!ready) return;
-    const data = JSON.stringify({ plans, sound, lastPlan });
+    const data = JSON.stringify({ plans, sound, music, track, lastPlan });
     writing.current = writing.current.then(() => AsyncStorage.setItem(KEY, data)).catch(() => {});
-  }, [ready, plans, sound, lastPlan]);
+  }, [ready, plans, sound, music, track, lastPlan]);
 
   const setDraft = useCallback((d: Partial<Draft>) => setDraftState((s) => ({ ...s, ...d })), []);
   const put = useCallback((p: Plan) => setPlans((a) => (a.some((x) => x.id === p.id) ? a.map((x) => (x.id === p.id ? p : x)) : [p, ...a])), []);
   const remove = useCallback((id: string) => { setPlans((a) => a.filter((p) => p.id !== id)); syncReminders(id, '', []); }, []);
   const restore = useCallback((p: Plan, at: number) => { setPlans((a) => [...a.slice(0, at), p, ...a.slice(at)]); syncReminders(p.id, p.title, p.reminders, p.remindDays); }, []);
-  const value = useMemo(() => ({ ready, plans, draft, lastPlan, sound, setDraft, put, remove, restore, setLast, setSound }), [ready, plans, draft, lastPlan, sound, setDraft, put, remove, restore]);
+  const value = useMemo(() => ({ ready, plans, draft, lastPlan, sound, music, track, setDraft, put, remove, restore, setLast, setSound, setMusic, setTrack }), [ready, plans, draft, lastPlan, sound, music, track, setDraft, put, remove, restore]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
