@@ -17,7 +17,8 @@ export default function Home() {
   const { top, bottom } = useSafeAreaInsets();
   const { start, open } = useStart();
   const small = useWindowDimensions().height < 740;
-  const [first, ...rest] = [...plans].sort((a, b) => Number(left(b) > 0) - Number(left(a) > 0));
+  const daily = plans.filter((p) => !p.when), acts = plans.filter((p) => p.when);
+  const [first, ...rest] = [...daily].sort((a, b) => Number(left(b) > 0) - Number(left(a) > 0));
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingTop: top + 8, paddingHorizontal: 20, paddingBottom: 16 }}>
@@ -35,6 +36,17 @@ export default function Home() {
         {rest.map((p) => (
           <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={`Open ${p.title}`} onPress={() => open(p)} style={s.row}><View style={{ flex: 1 }}><Txt kind="strong">{p.title}</Txt><Txt kind="mut">{left(p) ? `${minutes(p)} min, ${left(p)} of ${p.dose[3]} left today` : 'Done for today'}</Txt></View><Txt kind="strong" style={{ color: C.red }}>{left(p) ? 'Start' : 'Open'}</Txt></Pressable>
         ))}
+        <View style={s.sport}>
+          <Txt kind="h3" style={{ fontSize: 20 }}>Working out or playing?</Txt>
+          <Txt kind="mut">A warm-up for before, or a cool-down for after a workout, practice or game.</Txt>
+          <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/activity?when=pre')} style={({ pressed }) => [s.half, { backgroundColor: C.red }, pressed && { opacity: 0.8 }]}><Txt kind="strong" style={{ color: C.white, fontSize: 17 }}>Warm up</Txt><Txt style={{ color: '#ffffffcc', fontSize: 14 }}>Before</Txt></Pressable>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/activity?when=post')} style={({ pressed }) => [s.half, { backgroundColor: C.ink }, pressed && { opacity: 0.8 }]}><Txt kind="strong" style={{ color: C.white, fontSize: 17 }}>Cool down</Txt><Txt style={{ color: '#ffffffcc', fontSize: 14 }}>After</Txt></Pressable>
+          </View>
+          {acts.map((p) => (
+            <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={`Open ${p.title}`} onPress={() => open(p)} style={[s.row, { borderBottomWidth: 0, borderTopWidth: 1, borderTopColor: '#1d110c14' }]}><View style={{ flex: 1 }}><Txt kind="strong">{p.title}</Txt><Txt kind="mut">{minutes(p)} min · {p.when === 'pre' ? 'warm-up' : 'cool-down'}</Txt></View><Txt kind="strong" style={{ color: C.red }}>Start</Txt></Pressable>
+          ))}
+        </View>
         <Txt kind="h3" style={{ marginTop: 26, marginBottom: 12, fontSize: 20 }}>{first ? 'Something else tight?' : 'Where does it feel tight?'}</Txt>
         <View style={s.grid}>
           {SPOTS.map((x) => (
@@ -59,6 +71,8 @@ const s = StyleSheet.create({
   heroFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },
   go: { width: 46, height: 46, borderRadius: 23, backgroundColor: C.sun, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 60, borderBottomWidth: 1, borderBottomColor: '#1d110c14' },
+  sport: { marginTop: 22, padding: 16, borderRadius: 22, backgroundColor: C.white, borderWidth: 1, borderColor: '#1d110c14', gap: 2 },
+  half: { flex: 1, minHeight: 64, borderRadius: 16, paddingHorizontal: 16, justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   spot: { flexBasis: '30%', flexGrow: 1, alignItems: 'center', gap: 6, paddingBottom: 10, overflow: 'hidden', borderRadius: 18, backgroundColor: C.white, borderWidth: 1, borderColor: '#1d110c14' },
   spotPic: { height: 72, width: '100%', backgroundColor: C.soft, paddingTop: 4 },

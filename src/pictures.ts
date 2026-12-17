@@ -1,4 +1,4 @@
-// Made from src/figures.ts. Small pictures of each stretch for the Lock Screen.
+// Made from src/figures.ts by scripts/make-pictures.mjs. Small pictures of each stretch for the Lock Screen.
 export const PICTURES: Record<string, number> = {
   eartoshoulder: require('../assets/lock/eartoshoulder.png'),
   nosetoarmpit: require('../assets/lock/nosetoarmpit.png'),
@@ -137,4 +137,16 @@ export const PICTURES: Record<string, number> = {
   chaircalf: require('../assets/lock/chaircalf.png'),
   desklean: require('../assets/lock/desklean.png'),
   chairchest: require('../assets/lock/chairchest.png'),
+  marchinplace: require('../assets/lock/marchinplace.png'),
+  highknees: require('../assets/lock/highknees.png'),
+  buttkicks: require('../assets/lock/buttkicks.png'),
+  legswingfront: require('../assets/lock/legswingfront.png'),
+  legswingside: require('../assets/lock/legswingside.png'),
+  walkinglunge: require('../assets/lock/walkinglunge.png'),
+  bodysquat: require('../assets/lock/bodysquat.png'),
+  inchworm: require('../assets/lock/inchworm.png'),
+  hipcircles: require('../assets/lock/hipcircles.png'),
+  torsotwist: require('../assets/lock/torsotwist.png'),
+  armcircles: require('../assets/lock/armcircles.png'),
+  armswings: require('../assets/lock/armswings.png'),
 };

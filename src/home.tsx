@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { doneToday, type Plan } from './plan';
+import { doneToday, findActivity, readWhen, type Plan } from './plan';
+import { STOP } from './data';
 import { readWords } from './spots';
 import { useStore } from './store';
 import { C, F } from './theme';
@@ -16,6 +17,9 @@ export function useStart() {
   return {
     start: (spot?: string, text = '') => {
       tap();
+      // "warm up before soccer" goes straight to a warm-up for that sport
+      const when = text ? readWhen(text) : null, act = text ? findActivity(text) : undefined;
+      if (when && act && !STOP.test(text)) { router.push(`/activity?when=${when}&act=${act.key}`); return; }
       // words typed here pre-pick the builder's choices; anything not recognised stays as their own words
       const r = text ? readWords(text) : { picked: [], limits: [] };
       setDraft({ said: text, picked: r.picked, limits: r.limits, text: r.picked.length ? '' : text, editing: null }); router.push(spot ? `/new?spot=${spot}` : '/new'); },

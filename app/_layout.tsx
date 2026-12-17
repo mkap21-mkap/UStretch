@@ -44,6 +44,7 @@ function Screens() {
       <Stack.Screen name="browse" />
       <Stack.Screen name="routine/[id]" />
       <Stack.Screen name="new" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="activity" options={{ presentation: 'modal' }} />
       <Stack.Screen name="plan/[id]" options={{ presentation: 'modal' }} />
       <Stack.Screen name="howto/[id]" options={{ presentation: 'modal' }} />
       <Stack.Screen name="reminders/[id]" options={{ presentation: 'modal' }} />

@@ -1,5 +1,5 @@
 // Turns what someone typed into a routine, then into a timed session. No UI in here, so it can be tested alone.
-import { DOSE, ISSUES, LIB, LIMITS, POSITIONS, STOP, STRETCHES, T, WARN } from './data.ts';
+import { ACTIVITIES, DOSE, ISSUES, LIB, LIMITS, POSITIONS, STOP, STRETCHES, T, WARN } from './data.ts';
 import type { Dose, Issue, Limit } from './data.ts';
 
 export type Feel = 'Looser' | 'Same' | 'Worse';
@@ -9,6 +9,8 @@ export type Plan = {
   days: string[]; today: { date: string; count: number } | null;
   level: -1 | 0 | 1; feel: { date: string; value: Feel } | null;
   reminders: string[]; // "HH:MM", empty when off
+  when?: 'pre' | 'post'; // a warm-up or cool-down for an activity, rather than a daily routine
+  activity?: string; // ACTIVITIES key
   remindDays?: number[]; // 0 is Sunday; missing means every day
 };
 export type Item = { id: string; key: boolean; rounds: number; hold: number };
@@ -19,6 +21,8 @@ const SETUP = 12, PREP = 6, REST = 10;
 export const REP = 5; // seconds per slow rep
 
 export const isMoving = (id: string) => T.dyn.has(id);
+/** warm-up moves run for a time, at an easy pace that builds, rather than as slow reps */
+export const isWarmUp = (id: string) => T.warm.has(id);
 const sides = (id: string) => (LIB[id].two ? 2 : 1);
 // a longer pause the first time, to get into position
 const gap = (id: string, round: number, second = false) => (round > 1 ? (LIB[id].two ? PREP : REST) : second ? PREP : SETUP);
@@ -111,7 +115,8 @@ export function session(p: Plan): Item[] {
       if (!isMoving(x.id) && x.hold + 5 <= p.cap && seconds(a) + 5 * x.rounds * sides(x.id) <= time * 1.02) x.hold += 5;
   // after a bad check-in: the same stretches, one round fewer and shorter holds
   if (p.level < 0) for (const x of a) { x.rounds = Math.max(1, x.rounds - 1); x.hold = Math.max(10, x.hold - (isMoving(x.id) ? 2 * REP : 10)); }
-  return a.sort((x, y) => POSITIONS.indexOf(LIB[x.id].pos) - POSITIONS.indexOf(LIB[y.id].pos));
+  // a warm-up keeps its order: easy pulse-raisers first, sport-specific moves last
+  return p.when === 'pre' ? a : a.sort((x, y) => POSITIONS.indexOf(LIB[x.id].pos) - POSITIONS.indexOf(LIB[y.id].pos));
 }
 
 export const steps = (p: Plan): Step[] => session(p).flatMap((x) =>
@@ -120,13 +125,15 @@ export const steps = (p: Plan): Step[] => session(p).flatMap((x) =>
 
 export const minutes = (p: Plan) => Math.max(1, Math.round(seconds(session(p)) / 60));
 export const doseText = (x: Item) =>
-  (x.rounds > 1 ? `${x.rounds} × ` : '') + (isMoving(x.id) ? `${Math.round(x.hold / REP)} slow reps` : `${x.hold} sec`) + (LIB[x.id].two ? ' each side' : '');
+  (x.rounds > 1 ? `${x.rounds} × ` : '') + (isWarmUp(x.id) ? `${x.hold} sec, keep moving` : isMoving(x.id) ? `${Math.round(x.hold / REP)} slow reps` : `${x.hold} sec`) + (LIB[x.id].two ? ' each side' : '');
 /** The full walkthrough for one stretch, using the routine's dose when there is one. */
 export function walkthrough(id: string, x?: { hold: number; rounds: number }): string[] {
   const l = LIB[id];
   return [
     ...l.steps,
-    isMoving(id)
+    isWarmUp(id)
+      ? `Keep going for ${x ? x.hold : 30 } seconds. Start small and build up`
+      : isMoving(id)
       ? `Breathe steadily and do ${x ? `${Math.round(x.hold / REP)} slow reps` : '8 to 10 slow reps'}`
       : `Hold for ${x ? x.hold : '20 to 30'} seconds, breathing slowly. Ease off if the pull grows`,
     l.out,
@@ -135,6 +142,32 @@ export function walkthrough(id: string, x?: { hold: number; rounds: number }): s
   ];
 }
 export const perDay = (n: number) => ['', 'Once', 'Twice', 'Three times'][n] + ' a day';
+/** "Twice a day", or when a warm-up or cool-down is meant to be done. */
+export const howOften = (p: Plan) => (p.when === 'pre' ? 'Right before you start' : p.when === 'post' ? 'Right after you finish' : perDay(p.dose[3]));
+
+/** A warm-up (pre) or cool-down (post) for a workout, practice or game. */
+export function makeActivityPlan(key: string, when: 'pre' | 'post', mins: number, chosen: string[], old?: Plan): Result {
+  const a = ACTIVITIES.find((x) => x.key === key);
+  if (!a) return { ok: false, message: 'Pick what you’re doing first.' };
+  const limits = limitsFor('', chosen), ok = allowed(limits);
+  const pool = (when === 'pre' ? a.pre : a.post).filter(ok);
+  if (pool.length < 3) return { ok: false, message: 'Those limits rule out most of this routine. Ask a physical therapist for moves that fit you, or change the limits.' };
+  const notes = limits.map((l) => l[4]).filter(Boolean) as string[];
+  return {
+    ok: true,
+    plan: {
+      id: old?.id ?? Date.now().toString(36), title: `${when === 'pre' ? 'Before' : 'After'} ${a.short}`, issue: a.name,
+      why: when === 'pre' ? 'A moving warm-up. Do it in the 15 minutes before you start, so you go in warm.' : 'A cool-down of easy holds, while your muscles are still warm.',
+      note: notes.join(' '), limits: chosen, cap: Math.min(60, ...limits.map((l) => l[3].cap ?? 60)), mins,
+      dose: DOSE[when === 'pre' ? 'warm' : 'cool'], pool, days: old?.days ?? [], today: old?.today ?? null, level: 0, feel: null,
+      reminders: old?.reminders ?? [], remindDays: old?.remindDays, when, activity: a.key,
+    },
+  };
+}
+export const findActivity = (text: string) => ACTIVITIES.find((a) => a.match.test(text));
+/** "warm up before soccer" reads as a warm-up; "cool down after my run" as a cool-down. */
+export const readWhen = (text: string): 'pre' | 'post' | null =>
+  /\b(after|cool.?down|post.?(workout|game|run|practice))\b/i.test(text) ? 'post' : /\b(before|warm.?up|pre.?(workout|game|run|practice))\b/i.test(text) ? 'pre' : null;
 
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const daysAgo = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
@@ -151,5 +184,6 @@ export function checkIn(p: Plan, value: Feel): Plan {
 export function swapFor(p: Plan, id: string): string | null {
   const l = LIB[id], ok = allowed(limitsFor(p.issue, p.limits));
   const score = (x: (typeof STRETCHES)[number]) => (x.areas[0] === l.areas[0] ? 3 : 0) + x.areas.filter((a) => l.areas.includes(a)).length + (x.pos === l.pos ? 0.5 : 0);
-  return STRETCHES.filter((x) => !p.pool.includes(x.id) && ok(x.id) && x.areas.some((a) => l.areas.includes(a))).sort((a, b) => score(b) - score(a))[0]?.id ?? null;
+  const fits = (x: string) => (p.when === 'pre' ? isMoving(x) : p.when === 'post' ? !isMoving(x) : true);
+  return STRETCHES.filter((x) => !p.pool.includes(x.id) && ok(x.id) && fits(x.id) && x.areas.some((a) => l.areas.includes(a))).sort((a, b) => score(b) - score(a))[0]?.id ?? null;
 }

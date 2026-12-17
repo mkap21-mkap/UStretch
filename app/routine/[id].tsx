@@ -4,7 +4,7 @@ import { FlatList, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LIB } from '../../src/data';
 import { Figure } from '../../src/Figure';
-import { doseText, minutes, perDay, session, swapFor, type Item } from '../../src/plan';
+import { doseText, howOften, minutes, session, swapFor, type Item } from '../../src/plan';
 import { usePlanScreen, useStore } from '../../src/store';
 import { C, POS_COLOR } from '../../src/theme';
 import { Bars, Btn, Footer, Go, Txt, useToast } from '../../src/ui';
@@ -38,7 +38,7 @@ export default function Routine() {
       <View style={{ paddingTop: top + 4, paddingHorizontal: 20 }}>
         <View style={s.bar}><Btn label="Home" onPress={() => router.dismissTo('/')} /><Btn label="Plan and reminders" onPress={() => router.push(`/plan/${plan.id}`)} /></View>
         <Bars count={cards.length} at={now} off="#e3d7c1" />
-        <View style={[s.bar, { marginTop: 10 }]}><Txt kind="h2" numberOfLines={2} style={{ flex: 1, fontSize: 22 }}>{plan.title}</Txt><Txt kind="mut">{perDay(plan.dose[3])}</Txt></View>
+        <View style={[s.bar, { marginTop: 10 }]}><Txt kind="h2" numberOfLines={2} style={{ flex: 1, fontSize: 22 }}>{plan.title}</Txt><Txt kind="mut">{howOften(plan)}</Txt></View>
       </View>
       <FlatList
         ref={list} data={cards} keyExtractor={(x) => x.key} horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1, marginTop: 12 }}

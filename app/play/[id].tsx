@@ -9,7 +9,7 @@ import { Figure } from '../../src/Figure';
 import { HowTo } from '../../src/HowTo';
 import { onLockScreenButton, openLockScreen, type LockScreen, type Now } from '../../src/lockScreen';
 import { MUSIC_VOLUME, trackOf } from '../../src/music';
-import { completed, isMoving, REP, steps as stepsOf } from '../../src/plan';
+import { completed, isMoving, isWarmUp, REP, steps as stepsOf } from '../../src/plan';
 import { advance, begin, type Phase } from '../../src/session';
 import { usePlan, useStore } from '../../src/store';
 import { C, F, POS_COLOR, tint } from '../../src/theme';
@@ -85,7 +85,7 @@ function Player({ id }: { id: string }) {
   const step = steps[phase.i], l = LIB[step.id], bg = POS_COLOR[l.pos];
   const cue = phase.prep
     ? (step.round > 1 && !l.two ? 'Rest, then go again.' : `${l.steps[0]}. ${l.steps[1]}.`)
-    : (isMoving(step.id) ? `About ${Math.round(step.hold / REP)} slow reps. ` : '') + l.cues.slice(1).join('. ') + '.';
+    : (isMoving(step.id) ? (isWarmUp(step.id) ? 'Keep moving, small at first, then bigger. ' : `About ${Math.round(step.hold / REP)} slow reps. `) : '') + l.cues.slice(1).join('. ') + '.';
   const status = [step.side, step.rounds > 1 ? `round ${step.round} of ${step.rounds}` : ''].filter(Boolean).join(', ');
 
   // The Lock Screen counts down by itself, so it only needs telling when something changes.

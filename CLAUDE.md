@@ -13,7 +13,7 @@ Stretching-only iPhone app (Expo SDK 58, expo-router, TypeScript). The person ty
 
 ## Layout
 
-- `src/data.ts`: 137 stretches, 52 issues, doses, limits, warning signs, sources
+- `src/data.ts`: 149 stretches (12 are moving warm-ups, in `T.warm`), 52 issues, 10 activities for warm-ups and cool-downs (`ACTIVITIES`), doses, limits, warning signs, sources
 - `src/plan.ts`: picks stretches, sets rounds and holds, check-ins, walkthrough text. No UI
 - `src/figures.ts`: drawings as simple shapes. `BUST` holds the head-and-shoulders poses; the rest come from each stretch's `pose` string
 - `src/spots.ts`: the six body parts on the home screen and the issues each opens
@@ -22,10 +22,10 @@ Stretching-only iPhone app (Expo SDK 58, expo-router, TypeScript). The person ty
 - `src/session.ts`: the session clock. Pure, tested
 - `src/SessionActivity.tsx`: Lock Screen and Dynamic Island view. iOS runs it on its own, so it can only use `@expo/ui` pieces, its props and things declared inside the function
 - `src/lockScreen.ios.ts`: starts, updates and ends it, and handles its Pause and Skip buttons (iOS 17 and later). `lockScreen.ts` is the do-nothing version for web
-- `assets/lock/`, `src/pictures.ts`: a small picture of each stretch for the Lock Screen. Remake them if `figures.ts` changes
+- `assets/lock/`, `src/pictures.ts`: a small picture of each stretch for the Lock Screen. `node scripts/make-pictures.mjs` draws any missing ones and rewrites `pictures.ts` (`--all` redraws every one; `--sheet out.png id id…` makes a contact sheet to check drawings). Needs Chrome and `npm i --no-save puppeteer-core`
 - `src/music.ts`, `assets/music/`: three relaxing loops (Drift, Tide, Glow) that play during sessions. They are original, made by `scripts/make-music.py` from plain sine tones, so there is nothing to license or credit. Rerun it (needs numpy and ffmpeg) to change them
 - `src/home.tsx`: the home screen's text field (a real input that opens `new` with the words filled in) and small icons
-- `app/`: `index` ("Today first": today's routine as the big card, body areas, text field pinned at the bottom), `new` (where it's tight, what your day looks like, own words, minutes, limits), `routine/[id]` (swipeable cards), `howto/[id]`, `plan/[id]` (minutes, reminders, remove, delete), `reminders/[id]`, `play/[id]` (timer), `done/[id]`, `browse`
+- `app/`: `index` ("Today first": today's routine as the big card, body areas, text field pinned at the bottom), `activity` (warm-up before or cool-down after a workout, practice or game), `new` (where it's tight, what your day looks like, own words, minutes, limits), `routine/[id]` (swipeable cards), `howto/[id]`, `plan/[id]` (minutes, reminders, remove, delete), `reminders/[id]`, `play/[id]` (timer), `done/[id]`, `browse`
 - `web/`: the earlier single-page web prototype, with its own copy of the library. `python3 build.py` there builds it. Changes do not sync by themselves
 
 ## Decisions so far
@@ -41,6 +41,7 @@ Stretching-only iPhone app (Expo SDK 58, expo-router, TypeScript). The person ty
 - The builder asks two things: where it feels tight (up to 3, these lead the routine) and what the day looks like (optional, up to 2: desk work, sports and so on). They are saved in `plan.issue` as picked names then own words, joined with "; " (`joinIssue`, `splitIssue`)
 - Words typed on the home screen pre-pick the builder (`readWords` in `src/spots.ts`): areas, daily habits and limits, with a note saying what was picked. The typed words are still checked for warning signs (`said` in the draft, passed to `makePlan`)
 
+- Warm-ups and cool-downs (Dec 2026): before = moving warm-up only (pulse-raiser first, sport-specific last, order kept, one round, no still holds); after = still holds while warm, 2 rounds. These plans have `when` and `activity`, are not daily, and sit in their own home card. Typing "warm up before soccer" on home opens one directly
 - During a session, tap anywhere on the dark panel to pause and swipe to skip or go back. Back and Skip buttons stay for anyone who can't swipe
 - Check new screens at 390 x 844 and 375 x 667
 

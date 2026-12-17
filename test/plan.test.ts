@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DOSE, ISSUES, LIB, LIMITS, SOURCES, STOP, STRETCHES, T } from '../src/data.ts';
+import { ACTIVITIES, DOSE, ISSUES, LIB, LIMITS, SOURCES, STOP, STRETCHES, T } from '../src/data.ts';
 import { figure } from '../src/figures.ts';
-import { allowed, checkIn, completed, joinIssue, limitsFor, makePlan, minutes, session, splitIssue, steps, swapFor, type Plan } from '../src/plan.ts';
+import { allowed, checkIn, completed, findActivity, isMoving, joinIssue, makeActivityPlan, readWhen, limitsFor, makePlan, minutes, session, splitIssue, steps, swapFor, type Plan } from '../src/plan.ts';
 import { BODY_GROUPS, COMMON, DAY, readWords, SPOTS } from '../src/spots.ts';
 import { clock, MAX_TIMES, nextTime, planReminders } from '../src/reminderTimes.ts';
 import { advance, begin, SLEPT } from '../src/session.ts';
@@ -90,4 +90,21 @@ test('words typed on the home screen pre-pick the builder', () => {
   assert.deepEqual(readWords('blah').picked, []);
   // warning signs in what was typed still block a routine after the picks change
   assert.equal(makePlan('Stiff neck', 10, [], undefined, 'stiff neck and fever').ok, false);
+});
+test('warm-ups move, cool-downs hold, for every activity and limit', () => {
+  for (const a of ACTIVITIES) {
+    for (const id of [...a.pre, ...a.post]) assert.ok(LIB[id], `${a.key}: ${id}`);
+    assert.ok(a.pre.every((id) => isMoving(id)), `${a.key} warm-up has a still hold`);
+    assert.ok(a.post.every((id) => !isMoving(id)), `${a.key} cool-down has a moving stretch`);
+    for (const when of ['pre', 'post'] as const) for (const m of [5, 10, 15]) {
+      const r = makeActivityPlan(a.key, when, m, []); assert.ok(r.ok, a.key);
+      const s = session(r.plan); assert.ok(minutes(r.plan) <= m * 1.2, `${a.key} ${when} ${m} -> ${minutes(r.plan)}`);
+      if (when === 'pre') { assert.equal(s[0].id, r.plan.pool[0]); assert.ok(s.every((x) => x.rounds === 1)); }
+    }
+    for (const l of LIMITS) { const r = makeActivityPlan(a.key, 'pre', 10, [l[0]]); if (r.ok) assert.ok(r.plan.pool.every(allowed(limitsFor('', [l[0]]))), `${l[0]} leaked into ${a.key}`); }
+  }
+  assert.equal(readWhen('warm up before soccer practice'), 'pre');
+  assert.equal(readWhen('cool down after my run'), 'post');
+  assert.equal(findActivity('soccer practice')?.key, 'court');
+  assert.equal(readWhen('tight hamstrings'), null);
 });
