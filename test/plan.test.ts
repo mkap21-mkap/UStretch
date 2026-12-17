@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { DOSE, ISSUES, LIB, LIMITS, SOURCES, STOP, STRETCHES, T } from '../src/data.ts';
 import { figure } from '../src/figures.ts';
 import { allowed, checkIn, completed, joinIssue, limitsFor, makePlan, minutes, session, splitIssue, steps, swapFor, type Plan } from '../src/plan.ts';
-import { BODY_GROUPS, COMMON, DAY, SPOTS } from '../src/spots.ts';
+import { BODY_GROUPS, COMMON, DAY, readWords, SPOTS } from '../src/spots.ts';
 import { clock, MAX_TIMES, nextTime, planReminders } from '../src/reminderTimes.ts';
 import { advance, begin, SLEPT } from '../src/session.ts';
 
@@ -81,4 +81,13 @@ test('picked areas lead, the day is added, and own words still count', () => {
   for (const n of [...COMMON, ...DAY, ...BODY_GROUPS.flatMap((g) => g.issues)]) assert.ok(ISSUES.some((i) => i.name === n), n);
   assert.equal(makePlan(joinIssue([], ''), 10, []).ok, false);
   assert.equal(makePlan(joinIssue(['Stiff neck'], 'and a fever'), 10, []).ok, false);
+});
+test('words typed on the home screen pre-pick the builder', () => {
+  const r = readWords('tension headaches from sitting at my desk all day, and my knee hurts');
+  assert.equal(r.picked[0], 'Tension headaches');
+  assert.ok(r.picked.includes('Desk and computer work'), r.picked.join());
+  assert.deepEqual(r.limits, ['knee']);
+  assert.deepEqual(readWords('blah').picked, []);
+  // warning signs in what was typed still block a routine after the picks change
+  assert.equal(makePlan('Stiff neck', 10, [], undefined, 'stiff neck and fever').ok, false);
 });

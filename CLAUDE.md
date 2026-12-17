@@ -39,6 +39,7 @@ Stretching-only iPhone app (Expo SDK 58, expo-router, TypeScript). The person ty
 - Issues are matched on the phone, not with AI
 - No period or menstrual cramp routines (removed at Matt's request, Dec 2026)
 - The builder asks two things: where it feels tight (up to 3, these lead the routine) and what the day looks like (optional, up to 2: desk work, sports and so on). They are saved in `plan.issue` as picked names then own words, joined with "; " (`joinIssue`, `splitIssue`)
+- Words typed on the home screen pre-pick the builder (`readWords` in `src/spots.ts`): areas, daily habits and limits, with a note saying what was picked. The typed words are still checked for warning signs (`said` in the draft, passed to `makePlan`)
 
 - During a session, tap anywhere on the dark panel to pause and swipe to skip or go back. Back and Skip buttons stay for anyone who can't swipe
 - Check new screens at 390 x 844 and 375 x 667

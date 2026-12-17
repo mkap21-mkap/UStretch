@@ -2,7 +2,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { LIMITS } from '../src/data';
-import { joinIssue, makePlan } from '../src/plan';
+import { STOP } from '../src/data';
+import { joinIssue, makePlan, STOP_MESSAGE } from '../src/plan';
 import { syncReminders } from '../src/reminders';
 import { BODY_GROUPS, COMMON, DAY, SPOTS } from '../src/spots';
 import { useStore } from '../src/store';
@@ -10,13 +11,14 @@ import { C, F } from '../src/theme';
 import { Btn, Chevron, Chip, Footer, Go, MINS, Note, Seg, Txt } from '../src/ui';
 
 const MAX_TIGHT = 3, MAX_DAY = 2;
+const list = (a: string[]) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
 const DAY_SET = new Set(DAY);
 
 export default function New() {
   const { spot: key } = useLocalSearchParams<{ spot?: string }>();
   const spot = SPOTS.find((x) => x.key === key);
   const { plans, draft, setDraft, put, setLast } = useStore();
-  const [error, setError] = useState('');
+  const [error, setError] = useState(() => (STOP.test(draft.said) ? STOP_MESSAGE : ''));
   const [limitsOpen, setLimitsOpen] = useState(draft.limits.length > 0);
   const tightNow = draft.picked.filter((n) => !DAY_SET.has(n)), dayNow = draft.picked.filter((n) => DAY_SET.has(n));
   const shown = spot?.issues ?? COMMON;
@@ -33,10 +35,10 @@ export default function New() {
   };
   const build = () => {
     Keyboard.dismiss();
-    const r = makePlan(joinIssue(draft.picked, draft.text), draft.mins, draft.limits, old);
+    const r = makePlan(joinIssue(draft.picked, draft.text), draft.mins, draft.limits, old, draft.said);
     if (!r.ok) { setError(r.message); scroll.current?.scrollTo({ y: 0, animated: true }); return; }
     const p = r.plan;
-    put(p); setLast(p.id); setDraft({ text: '', picked: [], editing: null });
+    put(p); setLast(p.id); setDraft({ text: '', said: '', picked: [], editing: null });
     if (p.reminders.length) syncReminders(p.id, p.title, p.reminders, p.remindDays);
     router.dismissTo(`/routine/${p.id}`);
   };
@@ -48,10 +50,13 @@ export default function New() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={50}>
       <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 20, paddingTop: 10, gap: 18 }}>
         <View>
-          <Btn label="Cancel" onPress={() => { setDraft({ text: '', picked: [], editing: null }); router.back(); }} style={{ alignSelf: 'flex-start' }} />
+          <Btn label="Cancel" onPress={() => { setDraft({ text: '', said: '', picked: [], editing: null }); router.back(); }} style={{ alignSelf: 'flex-start' }} />
           <Txt kind="h1" style={{ fontSize: 38, lineHeight: 40 }}>{old ? 'Change your routine' : spot?.title ?? 'Tell me what’s tight'}</Txt>
         </View>
         {!!error && <View accessibilityLiveRegion="assertive"><Note>{error}</Note></View>}
+        {!error && !!draft.said && <Note>{draft.picked.length
+          ? <>From what you wrote, I picked <Txt kind="strong">{list(draft.picked)}</Txt>{draft.limits.length ? <>, working around <Txt kind="strong">{list(LIMITS.filter(([k]) => draft.limits.includes(k)).map(([, n]) => n.toLowerCase()))}</Txt></> : null}. Build now, or change anything below.</>
+          : <>I couldn’t match “{draft.said.trim()}” to an area. Pick where it feels tight below.</>}</Note>}
 
         <View style={{ gap: 10 }}>
           <View><Txt kind="h3">Where does it feel tight?</Txt><Txt kind="mut">Pick up to {MAX_TIGHT}. The first one leads your routine.</Txt></View>

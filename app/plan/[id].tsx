@@ -28,7 +28,7 @@ export default function PlanSheet() {
   if (!plan) return lost ? <Redirect href="/" /> : null;
   const [, , , daily, advice] = plan.dose, mins = minutes(plan);
 
-  const edit = () => { setDraft({ ...splitIssue(plan.issue), mins: plan.mins, limits: plan.limits, editing: plan.id }); router.push('/new'); };
+  const edit = () => { setDraft({ ...splitIssue(plan.issue), said: '', mins: plan.mins, limits: plan.limits, editing: plan.id }); router.push('/new'); };
   const del = () => { const at = plans.indexOf(plan); router.dismissTo('/'); remove(plan.id); toast('Routine deleted', () => restore(plan, at)); };
 
   return (

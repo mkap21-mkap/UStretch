@@ -69,16 +69,18 @@ export function pickStretches(issues: Issue[], limits: Limit[]): string[] {
 
 const list = (a: string[]) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
 
-export function makePlan(text: string, mins: number, chosen: string[], old?: Plan): Result {
-  const t = text.trim();
+export const STOP_MESSAGE = 'What you describe needs medical care now, not stretching. Call your local emergency number (911 in the US) or go to urgent care.';
+/** `said` is what the person typed on the home screen: it is checked for warning signs even after their picks change. */
+export function makePlan(text: string, mins: number, chosen: string[], old?: Plan, said = ''): Result {
+  const t = text.trim(), all = `${t} ${said}`;
   if (!t) return { ok: false, message: 'Pick where it feels tight, or describe it, first.' };
-  if (STOP.test(t)) return { ok: false, message: 'What you describe needs medical care now, not stretching. Call your local emergency number (911 in the US) or go to urgent care.' };
+  if (STOP.test(all)) return { ok: false, message: STOP_MESSAGE };
   const issues = findIssues(t);
   if (!issues.length) return { ok: false, message: 'Can you name the body part? For example: stiff neck, tight hips, sore calves. You can also pick from Browse.' };
   const limits = limitsFor(t, chosen), pool = pickStretches(issues, limits);
   if (pool.length < 3) return { ok: false, message: 'Those limits rule out most stretches for this. Ask a physical therapist for moves that fit you, or change the limits.' };
   const notes = limits.map((l) => l[4]).filter(Boolean) as string[];
-  if (WARN.test(t)) notes.unshift('Have a clinician check this before you stretch it.');
+  if (WARN.test(all)) notes.unshift('Have a clinician check this before you stretch it.');
   return {
     ok: true,
     plan: {

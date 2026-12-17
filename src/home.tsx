@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { doneToday, type Plan } from './plan';
+import { readWords } from './spots';
 import { useStore } from './store';
 import { C, F } from './theme';
 import { tap } from './ui';
@@ -13,7 +14,11 @@ export const left = (p: Plan) => Math.max(0, p.dose[3] - doneToday(p));
 export function useStart() {
   const { setDraft, setLast } = useStore();
   return {
-    start: (spot?: string, text = '') => { tap(); setDraft({ text, picked: [], editing: null }); router.push(spot ? `/new?spot=${spot}` : '/new'); },
+    start: (spot?: string, text = '') => {
+      tap();
+      // words typed here pre-pick the builder's choices; anything not recognised stays as their own words
+      const r = text ? readWords(text) : { picked: [], limits: [] };
+      setDraft({ said: text, picked: r.picked, limits: r.limits, text: r.picked.length ? '' : text, editing: null }); router.push(spot ? `/new?spot=${spot}` : '/new'); },
     open: (p: Plan) => { tap(); setLast(p.id); router.push(`/routine/${p.id}`); },
   };
 }
