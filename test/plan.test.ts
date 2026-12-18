@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ACTIVITIES, DESK_BREAKS, DOSE, ISSUES, LIB, LIMITS, SOURCES, STOP, STRETCHES, T } from '../src/data.ts';
+import { ACTIVITIES, DESK_BREAKS, DOSE, LIFT_PARTS, ISSUES, LIB, LIMITS, SOURCES, STOP, STRETCHES, T } from '../src/data.ts';
 import { figure } from '../src/figures.ts';
-import { allowed, checkIn, completed, dayKey, deskBreak, deskTimes, findActivity, makeDeskPlan, isMoving, joinIssue, makeActivityPlan, readWhen, limitsFor, makePlan, minutes, session, splitIssue, steps, swapFor, type Plan } from '../src/plan.ts';
+import { allowed, checkIn, completed, dayKey, deskBreak, deskTimes, findActivity, makeDeskPlan, readParts, isMoving, joinIssue, makeActivityPlan, readWhen, limitsFor, makePlan, minutes, session, splitIssue, steps, swapFor, type Plan } from '../src/plan.ts';
 import { BODY_GROUPS, COMMON, DAY, readWords, SPOTS } from '../src/spots.ts';
 import { clock, MAX_TIMES, nextTime, planReminders } from '../src/reminderTimes.ts';
 import { advance, begin, SLEPT } from '../src/session.ts';
@@ -121,4 +121,15 @@ test('desk breaks rotate, stay off the floor, fit the time and respect limits', 
   assert.equal(seen.size, 6);
   for (const m of [2, 5]) assert.ok(minutes({ ...p, mins: m }) <= m * 1.2, `${m} min`);
   for (const l of LIMITS) { const x = makeDeskPlan(4, [9, 17], 3, [1, 2, 3, 4, 5], [l[0]]); if (x.ok) assert.ok(x.plan.pool.every(allowed(limitsFor('', [l[0]]))), l[0]); }
+});
+test('lifting warm-ups follow the body parts trained today', () => {
+  for (const x of LIFT_PARTS) { assert.ok([...x.pre, ...x.post].every((id) => LIB[id]), x.key); assert.ok(x.pre.every(isMoving), x.key); assert.ok(!x.post.some(isMoving), x.key); }
+  const legs = makeActivityPlan('lift', 'pre', 10, [], undefined, ['legs', 'glutes']); assert.ok(legs.ok);
+  assert.equal(legs.plan.title, 'Before lifting: legs and glutes'); assert.equal(legs.plan.pool[0], 'marchinplace');
+  assert.ok(legs.plan.pool.includes('bodysquat') && !legs.plan.pool.includes('wallslide'));
+  const upper = makeActivityPlan('lift', 'post', 10, [], undefined, ['chest', 'arms']); assert.ok(upper.ok);
+  assert.ok(upper.plan.pool.includes('doorway') && upper.plan.pool.includes('triceps') && !upper.plan.pool.includes('standquad'));
+  const all = makeActivityPlan('lift', 'pre', 10, []); assert.ok(all.ok); assert.match(all.plan.title, /full body/);
+  assert.deepEqual(readParts('leg day, squats and some core'), ['legs', 'core']);
+  assert.deepEqual(readParts('bench and triceps'), ['chest', 'arms']);
 });

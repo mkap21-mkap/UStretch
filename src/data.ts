@@ -255,6 +255,17 @@ warm:[1,30,8,1,'Start small and build each move up. Keep moving: long still hold
 deskbreak:[1,25,6,5,'Little and often beats one long session. Use each break to stand up and refill your water too.'],
 cool:[2,30,8,1,'Do this while you are still warm. Ease into each hold and breathe out slowly.']};
 
+/** Lifting: what each body part needs before (moving) and after (still holds). The warm-up takes from each picked part in turn. */
+export const LIFT_PARTS: { key: string; name: string; match: RegExp; pre: string[]; post: string[] }[] = [
+  { key: 'chest', name: 'Chest', match: /chest|bench|push.?ups?|pec/i, pre: ['armswings', 'wallslide', 'armcircles'], post: ['doorway', 'wallchest', 'clasp'] },
+  { key: 'back', name: 'Back', match: /\bback\b|pull.?ups?|rows?\b|lats?\b|deadlift/i, pre: ['torsotwist', 'bladesqueeze', 'inchworm'], post: ['lat', 'child', 'thread'] },
+  { key: 'shoulders', name: 'Shoulders', match: /shoulder|overhead|military press|delts?\b/i, pre: ['armcircles', 'shoulderrolls', 'wallslide'], post: ['crossbody', 'sleeper', 'highdoor'] },
+  { key: 'arms', name: 'Arms', match: /\barms?\b|biceps?|triceps?|curls?\b/i, pre: ['armcircles', 'forearmturn', 'wristcircle'], post: ['triceps', 'wallchest', 'wristflex', 'wristext'] },
+  { key: 'legs', name: 'Legs', match: /\blegs?\b|squat|quads?\b|hamstrings?|calf|calves|lunges?/i, pre: ['legswingfront', 'walkinglunge', 'bodysquat', 'buttkicks', 'anklerock'], post: ['standquad', 'straphamstring', 'wallcalf', 'couch'] },
+  { key: 'glutes', name: 'Glutes', match: /glutes?|hip thrusts?|booty|\bhips?\b/i, pre: ['hipcircles', 'legswingside', 'walkinglunge'], post: ['lyingfour', 'pigeon', 'crossedlean'] },
+  { key: 'core', name: 'Core', match: /\bcore\b|\babs?\b|abdominals?|obliques?/i, pre: ['torsotwist', 'catcow', 'hipcircles'], post: ['sphinx', 'lyingtwist', 'seatside'] },
+];
+
 /** Workouts and sports with a moving warm-up for before and a still cool-down for after. Order matters: easy pulse-raisers first, sport-specific moves last. */
 /** Desk breaks rotate through these, so each break in the day works a different area. All seated or standing, nothing on the floor. */
 export const DESK_BREAKS: { name: string; ids: string[] }[] = [
@@ -268,9 +279,7 @@ export const DESK_BREAKS: { name: string; ids: string[] }[] = [
 
 export type Activity = { key: string; group: 'Workouts' | 'Sports'; name: string; short: string; match: RegExp; pre: string[]; post: string[] };
 export const ACTIVITIES: Activity[] = [
-  { key: 'gym', short: 'your workout', group: 'Workouts', name: 'Full-body workout', match: /gym|workout|weights?\b|lift(ing)?\b|crossfit|hiit|train(ing)?\b/i, pre: ['marchinplace', 'armcircles', 'armswings', 'hipcircles', 'torsotwist', 'legswingfront', 'legswingside', 'walkinglunge', 'bodysquat', 'inchworm'], post: ['doorway', 'lat', 'hipflexor', 'straphamstring', 'lyingfour', 'triceps', 'openbook', 'wallcalf', 'child'] },
-  { key: 'legs', short: 'leg day', group: 'Workouts', name: 'Leg day', match: /leg day|squat|deadlift|lower body|legs\b/i, pre: ['marchinplace', 'hipcircles', 'legswingfront', 'legswingside', 'anklerock', 'walkinglunge', 'bodysquat', 'buttkicks', 'inchworm'], post: ['straphamstring', 'standquad', 'hipflexor', 'lyingfour', 'butterfly', 'wallcalf', 'couch', 'kneeschest'] },
-  { key: 'upper', short: 'upper-body day', group: 'Workouts', name: 'Upper-body day', match: /upper body|bench|push.?ups?|pull.?ups?|chest day|arm day|back day|shoulder day/i, pre: ['marchinplace', 'armcircles', 'armswings', 'shoulderrolls', 'torsotwist', 'wallslide', 'bladesqueeze', 'wristcircle', 'inchworm'], post: ['doorway', 'lat', 'triceps', 'crossbody', 'openbook', 'thread', 'wristflex', 'child'] },
+  { key: 'lift', short: 'lifting', group: 'Workouts', name: 'Lifting', match: /lift(ing)?\b|gym|weights?\b|workout|leg day|chest day|arm day|back day|bench|squat|deadlift|crossfit/i, pre: [], post: [] },
   { key: 'run', short: 'your run', group: 'Sports', name: 'Running', match: /run(ning|ner)?\b|jog|race|marathon|track/i, pre: ['marchinplace', 'legswingfront', 'legswingside', 'hipcircles', 'walkinglunge', 'buttkicks', 'highknees', 'anklecircle'], post: ['wallcalf', 'bentcalf', 'standquad', 'hipflexor', 'straphamstring', 'lyingfour', 'crossedlean', 'kneeschest'] },
   { key: 'bike', short: 'your ride', group: 'Sports', name: 'Cycling', match: /cycl|bik(e|ing)|spin class|peloton/i, pre: ['marchinplace', 'hipcircles', 'legswingfront', 'torsotwist', 'buttkicks', 'bodysquat', 'anklecircle', 'shoulderrolls'], post: ['hipflexor', 'standquad', 'straphamstring', 'lyingfour', 'chairback', 'doorway', 'frontneck', 'wallcalf'] },
   { key: 'swim', short: 'your swim', group: 'Sports', name: 'Swimming', match: /swim/i, pre: ['armcircles', 'armswings', 'shoulderrolls', 'torsotwist', 'wallslide', 'hipcircles', 'legswingfront', 'anklecircle'], post: ['lat', 'doorway', 'triceps', 'sleeper', 'openbook', 'crossbody', 'puppy', 'child'] },

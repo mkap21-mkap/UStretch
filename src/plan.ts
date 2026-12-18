@@ -1,5 +1,5 @@
 // Turns what someone typed into a routine, then into a timed session. No UI in here, so it can be tested alone.
-import { ACTIVITIES, DESK_BREAKS, DOSE, ISSUES, LIB, LIMITS, POSITIONS, STOP, STRETCHES, T, WARN } from './data.ts';
+import { ACTIVITIES, DESK_BREAKS, DOSE, LIFT_PARTS, ISSUES, LIB, LIMITS, POSITIONS, STOP, STRETCHES, T, WARN } from './data.ts';
 import type { Dose, Issue, Limit } from './data.ts';
 
 export type Feel = 'Looser' | 'Same' | 'Worse';
@@ -12,6 +12,7 @@ export type Plan = {
   when?: 'pre' | 'post' | 'desk'; // a warm-up or cool-down for an activity, or short desk breaks, rather than a daily routine
   hours?: [number, number]; // desk breaks: start and end of the workday, in hours
   activity?: string; // ACTIVITIES key
+  parts?: string[]; // lifting: LIFT_PARTS keys trained that day
   remindDays?: number[]; // 0 is Sunday; missing means every day
 };
 export type Item = { id: string; key: boolean; rounds: number; hold: number };
@@ -193,21 +194,32 @@ export function makeDeskPlan(count: number, hours: [number, number], mins: numbe
 }
 
 /** A warm-up (pre) or cool-down (post) for a workout, practice or game. */
-export function makeActivityPlan(key: string, when: 'pre' | 'post', mins: number, chosen: string[], old?: Plan): Result {
+/** Takes from each list in turn, so every picked part gets its most useful moves first. */
+const weave = (lists: string[][], max: number) => { const out: string[] = []; for (let i = 0; out.length < max && i < 6; i++) for (const l of lists) if (l[i] && !out.includes(l[i]) && out.length < max) out.push(l[i]); return out; };
+/** A lifting warm-up or cool-down for the parts trained today. With none picked, the whole body. */
+export function liftPool(parts: string[], when: 'pre' | 'post') {
+  const picked = LIFT_PARTS.filter((x) => parts.includes(x.key)), use = picked.length ? picked : LIFT_PARTS;
+  const lists = use.map((x) => (when === 'pre' ? x.pre : x.post));
+  return when === 'pre' ? ['marchinplace', ...weave(lists, 9)] : weave(lists, 9);
+}
+export const readParts = (text: string) => LIFT_PARTS.filter((x) => x.match.test(text)).map((x) => x.key);
+export const partsTitle = (parts: string[]) => { const n = LIFT_PARTS.filter((x) => parts.includes(x.key)).map((x) => x.name.toLowerCase()); return n.length && n.length < LIFT_PARTS.length ? list(n) : 'full body'; };
+
+export function makeActivityPlan(key: string, when: 'pre' | 'post', mins: number, chosen: string[], old?: Plan, parts: string[] = []): Result {
   const a = ACTIVITIES.find((x) => x.key === key);
   if (!a) return { ok: false, message: 'Pick what you’re doing first.' };
-  const limits = limitsFor('', chosen), ok = allowed(limits);
-  const pool = (when === 'pre' ? a.pre : a.post).filter(ok);
+  const limits = limitsFor('', chosen), ok = allowed(limits), lift = a.key === 'lift';
+  const pool = (lift ? liftPool(parts, when) : when === 'pre' ? a.pre : a.post).filter(ok);
   if (pool.length < 3) return { ok: false, message: 'Those limits rule out most of this routine. Ask a physical therapist for moves that fit you, or change the limits.' };
   const notes = limits.map((l) => l[4]).filter(Boolean) as string[];
   return {
     ok: true,
     plan: {
-      id: old?.id ?? Date.now().toString(36), title: `${when === 'pre' ? 'Before' : 'After'} ${a.short}`, issue: a.name,
+      id: old?.id ?? Date.now().toString(36), title: lift ? `${when === 'pre' ? 'Before' : 'After'} lifting: ${partsTitle(parts)}` : `${when === 'pre' ? 'Before' : 'After'} ${a.short}`, issue: a.name,
       why: when === 'pre' ? 'A moving warm-up. Do it in the 15 minutes before you start, so you go in warm.' : 'A cool-down of easy holds, while your muscles are still warm.',
       note: notes.join(' '), limits: chosen, cap: Math.min(60, ...limits.map((l) => l[3].cap ?? 60)), mins,
       dose: DOSE[when === 'pre' ? 'warm' : 'cool'], pool, days: old?.days ?? [], today: old?.today ?? null, level: 0, feel: null,
-      reminders: old?.reminders ?? [], remindDays: old?.remindDays, when, activity: a.key,
+      reminders: old?.reminders ?? [], remindDays: old?.remindDays, when, activity: a.key, ...(lift ? { parts } : {}),
     },
   };
 }

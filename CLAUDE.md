@@ -13,7 +13,7 @@ Stretching-only iPhone app (Expo SDK 58, expo-router, TypeScript). The person ty
 
 ## Layout
 
-- `src/data.ts`: 149 stretches (12 are moving warm-ups, in `T.warm`), 52 issues, 10 activities for warm-ups and cool-downs (`ACTIVITIES`), doses, limits, warning signs, sources
+- `src/data.ts`: 149 stretches (12 are moving warm-ups, in `T.warm`), 52 issues, 8 activities for warm-ups and cool-downs (`ACTIVITIES`; Lifting builds from `LIFT_PARTS`), doses, limits, warning signs, sources
 - `src/plan.ts`: picks stretches, sets rounds and holds, check-ins, walkthrough text. No UI
 - `src/figures.ts`: drawings as simple shapes. `BUST` holds the head-and-shoulders poses; the rest come from each stretch's `pose` string
 - `src/spots.ts`: the six body parts on the home screen and the issues each opens
@@ -42,6 +42,7 @@ Stretching-only iPhone app (Expo SDK 58, expo-router, TypeScript). The person ty
 - Words typed on the home screen pre-pick the builder (`readWords` in `src/spots.ts`): areas, daily habits and limits, with a note saying what was picked. The typed words are still checked for warning signs (`said` in the draft, passed to `makePlan`)
 
 - Warm-ups and cool-downs (Dec 2026): before = moving warm-up only (pulse-raiser first, sport-specific last, order kept, one round, no still holds); after = still holds while warm, 2 rounds. These plans have `when` and `activity`, are not daily, and sit in their own home card. Typing "warm up before soccer" on home opens one directly
+- Lifting (Dec 2026): one "Lifting" option replaced Full-body, Leg day and Upper-body. People pick the parts trained today (chest, back, shoulders, arms, legs, glutes, core, or Full body); the warm-up starts with marching, then takes each part's moves in turn (`liftPool`). Typed words like "before leg day" pre-pick parts (`readParts`). Old saved plans map over when edited
 - Desk breaks (Dec 2026): one plan with `when: 'desk'`; 3 to 6 short breaks spread evenly over the workday (`deskTimes`), each rotating through `DESK_BREAKS` areas (`deskBreak`), seated or standing only, reminders on workdays. Home shows it as a "For your day" tile next to "Workouts and games"
 - Only the latest routine of each kind is kept (daily, desk, warm-up, cool-down): a new one replaces the old and its reminders (`slot` in `src/store.tsx`). Saving more can come later with profiles
 - During a session, tap anywhere on the dark panel to pause and swipe to skip or go back. Back and Skip buttons stay for anyone who can't swipe
